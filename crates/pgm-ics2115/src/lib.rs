@@ -3,6 +3,7 @@
 
 pub mod ics2115;
 pub mod output;
+pub mod port;
 pub mod regs_read;
 pub mod regs_write;
 pub mod voice;
