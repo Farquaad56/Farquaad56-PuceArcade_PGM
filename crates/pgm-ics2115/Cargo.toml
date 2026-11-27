@@ -5,6 +5,7 @@ edition.workspace = true
 license-file.workspace = true
 
 [dependencies]
+pgm-common = { path = "../pgm-common" }
 serde = { version = "1", features = ["derive"], optional = true }
 
 [features]
