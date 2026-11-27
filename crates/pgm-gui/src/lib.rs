@@ -1,0 +1,10 @@
+//! pgm-gui — adaptateur JAMMA (PgmBoard, PgmDriver) + binaire qui lance le frontal puce-jamma-gui.
+#![forbid(unsafe_code)]
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn smoke() {
+        assert_eq!(2 + 2, 4);
+    }
+}

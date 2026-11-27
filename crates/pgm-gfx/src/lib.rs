@@ -1,0 +1,10 @@
+//! pgm-gfx — vidéo IGS023 : palette, décodage tuiles, RAM/registres, tilemaps fond/texte, liste et dessin des sprites, composition.
+#![forbid(unsafe_code)]
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn smoke() {
+        assert_eq!(2 + 2, 4);
+    }
+}
