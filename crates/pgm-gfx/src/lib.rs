@@ -1,6 +1,8 @@
 //! pgm-gfx — vidéo IGS023 : palette, décodage tuiles, RAM/registres, tilemaps fond/texte, liste et dessin des sprites, composition.
 #![forbid(unsafe_code)]
 
+pub mod palette;
+
 #[cfg(test)]
 mod tests {
     #[test]
