@@ -116,7 +116,7 @@ impl<V: VideoPort, C: SoundChip> PgmBus<V, C> {
     }
 
     /// Read a word from the bus.
-    pub fn read16(&mut self, addr: u32, _uds: bool, _lds: bool) -> u16 {
+    pub fn read16(&mut self, addr: u32, uds: bool, lds: bool) -> u16 {
         let addr = addr & 0xFF_FFFF;
 
         // (1) Protection chip first
@@ -165,6 +165,11 @@ impl<V: VideoPort, C: SoundChip> PgmBus<V, C> {
             0xC08004 => return self.inputs.service,
             0xC08006 => return self.inputs.dsw,
             _ => {}
+        }
+
+        // (8) IO space: latches, RTC, Z80 window
+        if let Some(val) = self.io_read(addr, uds, lds) {
+            return val;
         }
 
         // (9) Unmapped: read 0
@@ -218,7 +223,12 @@ impl<V: VideoPort, C: SoundChip> PgmBus<V, C> {
             return;
         }
 
-        // (8) Watchdog: 0x700006 write ignored
+        // (8) IO space: latches, RTC, Z80 control/window
+        if self.io_write(addr, data, uds, lds) {
+            return;
+        }
+
+        // (9) Watchdog: 0x700006 write ignored
         if addr == 0x700006 {
             // Ignored
         }

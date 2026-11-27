@@ -4,6 +4,7 @@
 #[cfg(test)]
 pub(crate) mod chip_stub;
 pub mod map68k;
+mod map68k_io;
 pub mod rtc;
 pub mod sound;
 #[cfg(test)]
