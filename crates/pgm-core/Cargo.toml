@@ -3,3 +3,7 @@ name = "pgm-core"
 version.workspace = true
 edition.workspace = true
 license-file.workspace = true
+
+[dependencies]
+puce-m68k = { workspace = true }
+puce-z80  = { workspace = true }
