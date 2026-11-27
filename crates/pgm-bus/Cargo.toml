@@ -6,9 +6,10 @@ license-file.workspace = true
 
 [dependencies]
 pgm-common = { path = "../pgm-common" }
+pgm-gfx = { path = "../pgm-gfx" }
 pgm-prot = { path = "../pgm-prot" }
 puce-z80 = { workspace = true }
 serde = { version = "1", features = ["derive"], optional = true }
 
 [features]
-serde = ["dep:serde", "pgm-common/serde", "pgm-prot/serde"]
+serde = ["dep:serde", "pgm-common/serde", "pgm-gfx/serde", "pgm-prot/serde"]
