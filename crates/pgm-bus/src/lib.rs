@@ -1,4 +1,7 @@
 //! pgm-bus — bus 68000 (carte mémoire, E/S, NVRAM, latches, RTC V3021), carte son Z80 (SoundBoard + ICS2115).
 #![forbid(unsafe_code)]
 
+#[cfg(test)]
+pub(crate) mod chip_stub;
 pub mod rtc;
+pub mod sound;
