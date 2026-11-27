@@ -3,6 +3,7 @@
 
 pub mod decode;
 pub mod palette;
+pub mod sprite_list;
 pub mod tilemap;
 pub mod video;
 
