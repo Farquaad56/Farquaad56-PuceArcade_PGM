@@ -1,9 +1,10 @@
 # STATE — journal de passation (garder < 150 lignes)
 
 ## Phase courante
-P0 Fondations. Prochaine carte : T000.
+P0 Fondations. Prochaine carte : T100 (chargement ROMs).
 
 ## Fait
+- T000 (2026-11-27) Workspace Cargo vérifié, 9 crates vides avec tests smoke, gate verte. Piège : `powershell -File` bloqué en single-query mode — utiliser `powershell script.ps1` sans flag. check_metrics.ps1 testé (baseline + détection régression).
 - (conception, Claude, 2026-11-27) Specs digérées docs/spec/00-05 ; ref/ (MAME 0.287 igs/sound/machine/emu, crates CPU, contrat JAMMA,
   modèle PuceArcade CPS1) ; générateurs tools/extract_romsets.py (150 romsets) et tools/gen_crypt_tables.py (13 tables) — leurs sorties
   sont déjà dans crates/pgm-cart/src/ ; scripts/copy_roms.ps1 ; oracle ICS2115 tools/ics2115_golden.cpp + tests-data/ics2115 (9 scénarios) ; cartes T000-T702.
