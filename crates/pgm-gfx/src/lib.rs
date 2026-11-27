@@ -3,6 +3,7 @@
 
 pub mod decode;
 pub mod palette;
+pub mod video;
 
 #[cfg(test)]
 mod tests {
