@@ -1,0 +1,26 @@
+target/
+roms/
+saves/
+tests-data/golden/
+cfg/
+nvram/
+_to_delete/
+_transfer/
+pgm.toml
+*.rom
+*.bin
+*.zip
+*.7z
+*.rar
+*.gz
+*.tgz
+*.tar
+*.exe
+*.nv
+__pycache__/
+# oracles versionnés (générés par Claude, voir tools/README-golden.md)
+!tests-data/ics2115/*.bin
+Claude outputs/
+snap/
+bezels/*
+!bezels/LISEZMOI.txt

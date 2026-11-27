@@ -1,0 +1,19 @@
+# Questions ouvertes
+
+## Décisions prises à la conception (2026-11-27)
+- Jeux prioritaires : espgal, puis ddp3 et ddpdojblk (Cave sur PGM : BIOS intégré, protection IGS027A simulée par MAME, pas d'ARM à émuler).
+  Ensuite (P6) les jeux IGS sur BIOS pgm.zip dont la protection n'exige pas d'ARM : orlegend, drgw2, killbld, drgw3, kov, kovplus, puzlstar, py2k2, oldsplus, ket.
+- Jeux à ARM réel (IGS027A émulé : kovsh, photoy2k, kov2*, ddp2*, martmast, dmnfrnt, theglad, svg, happy6, killbldp…) : hors périmètre tant qu'un crate ARM7 n'existe pas (T702).
+- Référence vidéo : MAME 0.287 (`X:\Mame_0287`) ; captures par tools/mame_golden.ps1.
+
+## Points ouverts (à trancher par les golden, T701)
+- [OUVERT] Q-VBL : ordre au VBLANK = rendu, puis copie des sprites, puis IRQ6 (ADR-004, comme le CPS1). Si les sprites sont décalés d'une trame : inverser (ADR).
+- [OUVERT] Q-IRQ4 : première IRQ4 à t = 1 trame (pas à t = 0).
+- [OUVERT] Q-NVRAM : ordre des octets de la NVRAM par défaut (mot = fichier[2k] | fichier[2k+1] << 8).
+- [OUVERT] Q-LATCH : écriture des latches son immédiate (MAME : au prochain timeslice).
+- [OUVERT] Q-BYTEWR : écriture octet dans la RAM bg/tx = mot entier `data` tel que fourni par le CPU.
+- [OUVERT] Q-DSW : bits 8-15 du port DSW lus à 0.
+- [OUVERT] Q-UNMAP : lecture d'une adresse non mappée = 0 (68000 et Z80).
+- [OUVERT] Q-PAL9 : pens >= 0x900 (texte, palettes 16-31) affichés en noir.
+- [OUVERT] Q-RESET68K : la séquence de reset de puce-m68k peut différer de quelques horloges de celle de MAME.
+- [OUVERT] Q-AUDIOCLK : l'audio suit la vidéo (59,1856 Hz) ; dérive gérée par le frontal JAMMA.

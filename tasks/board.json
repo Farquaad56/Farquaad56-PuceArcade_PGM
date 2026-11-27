@@ -1,0 +1,682 @@
+[
+  {
+    "id": "T000",
+    "title": "T000 Workspace Cargo vérifié, 9 crates vides, gate, métriques",
+    "phase": "P0 Fondations",
+    "deps": [],
+    "file": "tasks/T000.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T001",
+    "title": "T001 pgm-common : horloge (ticks 105,84 GHz), framebuffer 448×224, entrées PGM, CRC, COMBINE_DATA",
+    "phase": "P0 Fondations",
+    "deps": [
+      "T000"
+    ],
+    "file": "tasks/T001.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T002",
+    "title": "T002 pgm-cart : configuration locale (pgm.toml), date RTC et erreurs",
+    "phase": "P0 Fondations",
+    "deps": [
+      "T001"
+    ],
+    "file": "tasks/T002.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T003",
+    "title": "T003 Dépendances CPU : puce-m68k et puce-z80 (git épinglé) et test de fumée",
+    "phase": "P0 Fondations",
+    "deps": [
+      "T002"
+    ],
+    "file": "tasks/T003.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T004",
+    "title": "T004 pgm-testkit : comparateur d'images golden (PNG MAME, rotation ROT270)",
+    "phase": "P0 Fondations",
+    "deps": [
+      "T003"
+    ],
+    "file": "tasks/T004.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T100",
+    "title": "T100 pgm-cart : types de romsets, table générée (pgm.cpp) et sources de fichiers (zip, dossier, parent)",
+    "phase": "P1 ROMs, déchiffrement, bus",
+    "deps": [
+      "T004"
+    ],
+    "file": "tasks/T100.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T101",
+    "title": "T101 pgm-cart : construction des régions, sélection du BIOS, chargement d'un jeu",
+    "phase": "P1 ROMs, déchiffrement, bus",
+    "deps": [
+      "T100"
+    ],
+    "file": "tasks/T101.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T102",
+    "title": "T102 pgm-cart : déchiffrement IGS027A (py2k2, ket, espgal) et tables générées",
+    "phase": "P1 ROMs, déchiffrement, bus",
+    "deps": [
+      "T101"
+    ],
+    "file": "tasks/T102.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T103",
+    "title": "T103 pgm-prot : énumération Protection et simulation IGS027A Cave (command_handler_ddp3)",
+    "phase": "P1 ROMs, déchiffrement, bus",
+    "deps": [
+      "T102"
+    ],
+    "file": "tasks/T103.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T104",
+    "title": "T104 pgm-bus : RTC V3021 (port, date déterministe, calendrier)",
+    "phase": "P1 ROMs, déchiffrement, bus",
+    "deps": [
+      "T103"
+    ],
+    "file": "tasks/T104.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T105",
+    "title": "T105 pgm-bus : carte son Z80 (SoundBoard, RAM 64 Kio, latches, NMI, HALT, serveur de broches)",
+    "phase": "P1 ROMs, déchiffrement, bus",
+    "deps": [
+      "T104"
+    ],
+    "file": "tasks/T105.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T106",
+    "title": "T106 pgm-bus : bus 68000 (1/2) — ROM, RAM + miroir, NVRAM, palette, vidéo (VideoPort), entrées",
+    "phase": "P1 ROMs, déchiffrement, bus",
+    "deps": [
+      "T105"
+    ],
+    "file": "tasks/T106.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T106b",
+    "title": "T106b pgm-bus : bus 68000 (2/2) — latches son, fenêtre RAM Z80, contrôle Z80, RTC, IRQ4/IRQ6",
+    "phase": "P1 ROMs, déchiffrement, bus",
+    "deps": [
+      "T106"
+    ],
+    "file": "tasks/T106b.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T200",
+    "title": "T200 pgm-gfx : palette xRGB_555 (pal5bit, 0x900 entrées)",
+    "phase": "P2 Vidéo IGS023",
+    "deps": [
+      "T106b"
+    ],
+    "file": "tasks/T200.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T201",
+    "title": "T201 pgm-gfx : décodage des tuiles texte 8×8×4 et fond 32×32×5",
+    "phase": "P2 Vidéo IGS023",
+    "deps": [
+      "T200"
+    ],
+    "file": "tasks/T201.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T202",
+    "title": "T202 pgm-gfx : état vidéo (Video), ROM graphiques, RAM vidéo et registres",
+    "phase": "P2 Vidéo IGS023",
+    "deps": [
+      "T201"
+    ],
+    "file": "tasks/T202.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T203",
+    "title": "T203 pgm-gfx : tilemaps fond (32×32, défilement par ligne) et texte (8×8)",
+    "phase": "P2 Vidéo IGS023",
+    "deps": [
+      "T202"
+    ],
+    "file": "tasks/T203.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T204",
+    "title": "T204 pgm-gfx : liste de sprites (get_sprites) et table de zoom",
+    "phase": "P2 Vidéo IGS023",
+    "deps": [
+      "T203"
+    ],
+    "file": "tasks/T204.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T205",
+    "title": "T205 pgm-gfx : dessin des sprites sans zoom (get_sprite_pix, draw_pix, draw_sprite_new_basic)",
+    "phase": "P2 Vidéo IGS023",
+    "deps": [
+      "T204"
+    ],
+    "file": "tasks/T205.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T206",
+    "title": "T206 pgm-gfx : sprites zoomés (draw_sprite_line, draw_sprite_new_zoomed) et draw_sprites",
+    "phase": "P2 Vidéo IGS023",
+    "deps": [
+      "T205"
+    ],
+    "file": "tasks/T206.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T207",
+    "title": "T207 pgm-gfx : composition de trame (screen_update) vers le framebuffer",
+    "phase": "P2 Vidéo IGS023",
+    "deps": [
+      "T206"
+    ],
+    "file": "tasks/T207.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T208",
+    "title": "T208 pgm-bus : branchement de la vidéo (VideoPort pour pgm_gfx::Video)",
+    "phase": "P2 Vidéo IGS023",
+    "deps": [
+      "T207"
+    ],
+    "file": "tasks/T208.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T300",
+    "title": "T300 pgm-ics2115 : tables (volume, u-law, panlaw), structures voix/minuteries, reset",
+    "phase": "P3 Son ICS2115",
+    "deps": [
+      "T208"
+    ],
+    "file": "tasks/T300.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T301",
+    "title": "T301 pgm-ics2115 : enveloppe de volume, oscillateur, interpolation (get_sample), rampe",
+    "phase": "P3 Son ICS2115",
+    "deps": [
+      "T300"
+    ],
+    "file": "tasks/T301.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T302",
+    "title": "T302 pgm-ics2115 : génération d'un échantillon (fill_output, sound_stream_update), keyon, recalc_irq",
+    "phase": "P3 Son ICS2115",
+    "deps": [
+      "T301"
+    ],
+    "file": "tasks/T302.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T303",
+    "title": "T303 pgm-ics2115 : lecture des registres (reg_read)",
+    "phase": "P3 Son ICS2115",
+    "deps": [
+      "T302"
+    ],
+    "file": "tasks/T303.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T304",
+    "title": "T304 pgm-ics2115 : écriture des registres (reg_write)",
+    "phase": "P3 Son ICS2115",
+    "deps": [
+      "T303"
+    ],
+    "file": "tasks/T304.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T305",
+    "title": "T305 pgm-ics2115 : ports d'accès, minuteries et adaptateur cadencé (horloges ICS)",
+    "phase": "P3 Son ICS2115",
+    "deps": [
+      "T304"
+    ],
+    "file": "tasks/T305.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T306",
+    "title": "T306 Oracle ICS2115 : comparaison aux vecteurs de MAME (tests-data/ics2115)",
+    "phase": "P3 Son ICS2115",
+    "deps": [
+      "T305"
+    ],
+    "file": "tasks/T306.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T307",
+    "title": "T307 pgm-bus : ICS2115 réel sur la carte son (SoundChip pour ClockedIcs2115)",
+    "phase": "P3 Son ICS2115",
+    "deps": [
+      "T306"
+    ],
+    "file": "tasks/T307.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T400",
+    "title": "T400 pgm-core : Machine (construction depuis Game, reset, accesseurs)",
+    "phase": "P4 Intégration",
+    "deps": [
+      "T307"
+    ],
+    "file": "tasks/T400.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T401",
+    "title": "T401 pgm-core : hôte 68000 (Bus), rattrapage de la carte son, boucle de trame à frontières absolues",
+    "phase": "P4 Intégration",
+    "deps": [
+      "T400"
+    ],
+    "file": "tasks/T401.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T402",
+    "title": "T402 pgm-core : événements de trame — IRQ4, VBLANK (rendu, copie des sprites, IRQ6), seconde RTC",
+    "phase": "P4 Intégration",
+    "deps": [
+      "T401"
+    ],
+    "file": "tasks/T402.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T403",
+    "title": "T403 pgm-core : API publique — boucle, entrées, audio 33 075 Hz par trame",
+    "phase": "P4 Intégration",
+    "deps": [
+      "T402"
+    ],
+    "file": "tasks/T403.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T404",
+    "title": "T404 Espgaluda (espgal) : démarrage et attract mode (golden MAME, ROT270)",
+    "phase": "P4 Intégration",
+    "deps": [
+      "T403"
+    ],
+    "file": "tasks/T404.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T405",
+    "title": "T405 DoDonPachi III (ddp3) : démarrage, NVRAM par défaut, attract mode (golden MAME)",
+    "phase": "P4 Intégration",
+    "deps": [
+      "T404"
+    ],
+    "file": "tasks/T405.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T406",
+    "title": "T406 DoDonPachi Dai-Ou-Jou Black Label (ddpdojblk) : clone (ROM du parent), NVRAM « needed to boot »",
+    "phase": "P4 Intégration",
+    "deps": [
+      "T405"
+    ],
+    "file": "tasks/T406.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T407",
+    "title": "T407 pgm-core : savestates (sérialisation complète, ROM exclues)",
+    "phase": "P4 Intégration",
+    "deps": [
+      "T406"
+    ],
+    "file": "tasks/T407.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T500",
+    "title": "T500 pgm-gui : dépendances JAMMA épinglées et conversion des entrées (JammaInputs -> P1P2/P3P4/Service)",
+    "phase": "P5 GUI (frontal JAMMA)",
+    "deps": [
+      "T407"
+    ],
+    "file": "tasks/T500.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T501",
+    "title": "T501 pgm-gui : carte PgmBoard (BoardInfo, vidéo, son, entrées, DIP décrits, NVRAM, savestates)",
+    "phase": "P5 GUI (frontal JAMMA)",
+    "deps": [
+      "T500"
+    ],
+    "file": "tasks/T501.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T502",
+    "title": "T502 pgm-gui : catalogue (PgmDriver), point d'entrée et validation manuelle",
+    "phase": "P5 GUI (frontal JAMMA)",
+    "deps": [
+      "T501"
+    ],
+    "file": "tasks/T502.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T503",
+    "title": "T503 pgm-core : primitives de débogage (pas à pas, lectures sans effet de bord)",
+    "phase": "P5 GUI (frontal JAMMA)",
+    "deps": [
+      "T502"
+    ],
+    "file": "tasks/T503.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T504",
+    "title": "T504 pgm-gui : BoardDebug (CPU, registres IGS023/ICS2115/protection, palette, tuiles, couches)",
+    "phase": "P5 GUI (frontal JAMMA)",
+    "deps": [
+      "T503"
+    ],
+    "file": "tasks/T504.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T505",
+    "title": "T505 pgm-gui : tests d'intégration par le contrat JAMMA",
+    "phase": "P5 GUI (frontal JAMMA)",
+    "deps": [
+      "T504"
+    ],
+    "file": "tasks/T505.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T600",
+    "title": "T600 pgm-bus : carte mémoire PGM standard (BIOS + banque de jeu, fin de ROM par machine, RAM partagée de protection)",
+    "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
+    "deps": [
+      "T505"
+    ],
+    "file": "tasks/T600.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T601",
+    "title": "T601 pgm-core : machine « pgm » (BIOS pgm.zip, init_pgm), démarrage du BIOS seul",
+    "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
+    "deps": [
+      "T600"
+    ],
+    "file": "tasks/T601.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T602",
+    "title": "T602 Ketsui (ket) : jeu Cave (déchiffrement KET, protection 0x400000)",
+    "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
+    "deps": [
+      "T601"
+    ],
+    "file": "tasks/T602.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T603",
+    "title": "T603 pgm-prot : ASIC3 (Oriental Legend) — port de pgmprot_orlegend.cpp",
+    "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
+    "deps": [
+      "T602"
+    ],
+    "file": "tasks/T603.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T604",
+    "title": "T604 Oriental Legend (orlegend) : intégration ASIC3 (golden MAME)",
+    "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
+    "deps": [
+      "T603"
+    ],
+    "file": "tasks/T604.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T605",
+    "title": "T605 pgm-cart : déchiffrements IGS025 (drgw2, killbld, dw3) et correctifs ROM des init_drgw2*",
+    "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
+    "deps": [
+      "T604"
+    ],
+    "file": "tasks/T605.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T606",
+    "title": "T606 pgm-prot : IGS025 (1/2) — état, killbld_igs025_prot_w/r, hold et hilo",
+    "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
+    "deps": [
+      "T605"
+    ],
+    "file": "tasks/T606.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T606b",
+    "title": "T606b pgm-prot : IGS025 (2/2) — drgw2_d80000_protection_w, variantes Dragon World II, Protection",
+    "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
+    "deps": [
+      "T606"
+    ],
+    "file": "tasks/T606b.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T607",
+    "title": "T607 Dragon World II (drgw2) : intégration IGS025 + IGS012 (golden MAME)",
+    "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
+    "deps": [
+      "T606b"
+    ],
+    "file": "tasks/T607.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T608",
+    "title": "T608 pgm-prot : IGS022 (1/2) — état, DMA chiffré, pile, registres",
+    "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
+    "deps": [
+      "T607"
+    ],
+    "file": "tasks/T608.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T608b",
+    "title": "T608b pgm-prot : IGS022 (2/2) — handle_command, 0x6D, tables killbld/dw3, Protection::Killbld",
+    "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
+    "deps": [
+      "T608"
+    ],
+    "file": "tasks/T608b.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T609",
+    "title": "T609 The Killing Blade (killbld) et Dragon World 3 (drgw3) : intégration IGS025 + IGS022",
+    "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
+    "deps": [
+      "T608b"
+    ],
+    "file": "tasks/T609.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T610",
+    "title": "T610 pgm-prot : simulations IGS027A type 1 (kov, kovplus, puzlstar, py2k2) — commandes",
+    "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
+    "deps": [
+      "T609"
+    ],
+    "file": "tasks/T610.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T611",
+    "title": "T611 Knights of Valour (kov, kovplus), Puzzle Star (puzlstar), Photo Y2K 2 (py2k2) : intégration",
+    "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
+    "deps": [
+      "T610"
+    ],
+    "file": "tasks/T611.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T612",
+    "title": "T612 Validation du catalogue PGM (golden MAME par lot)",
+    "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
+    "deps": [
+      "T611"
+    ],
+    "file": "tasks/T612.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T700",
+    "title": "T700 Banc de performance, exemples (trames, audio) et mesure de référence",
+    "phase": "P7 Précision et outils",
+    "deps": [
+      "T612"
+    ],
+    "file": "tasks/T700.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T701",
+    "title": "T701 Précision : revue des questions ouvertes (Q-VBL, Q-IRQ4, Q-NVRAM, Q-LATCH, Q-BYTEWR, Q-DSW, Q-UNMAP, Q-PAL9) contre les golden",
+    "phase": "P7 Précision et outils",
+    "deps": [
+      "T700"
+    ],
+    "file": "tasks/T701.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  },
+  {
+    "id": "T702",
+    "title": "T702 Périmètre ARM7 : ADR et plan des jeux à IGS027A réel (kovsh, photoy2k, kov2, ddp2, martmast, dmnfrnt, theglad…)",
+    "phase": "P7 Précision et outils",
+    "deps": [
+      "T701"
+    ],
+    "file": "tasks/T702.md",
+    "assignee": "rust-dev",
+    "status": "todo"
+  }
+]

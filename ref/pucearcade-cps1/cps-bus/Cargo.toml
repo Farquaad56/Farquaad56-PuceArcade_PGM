@@ -1,0 +1,18 @@
+[package]
+name = "cps-bus"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+
+[dependencies]
+cps-common = { path = "../cps-common" }
+cps-cart = { path = "../cps-cart" }
+cps-gfx = { path = "../cps-gfx" }
+cps-ym2151 = { path = "../cps-ym2151" }
+cps-oki = { path = "../cps-oki" }
+cps-qsound = { path = "../cps-qsound" }
+puce-z80 = { workspace = true }
+serde = { version = "1", features = ["derive"], optional = true }
+
+[features]
+serde = ["dep:serde", "cps-common/serde", "cps-gfx/serde", "cps-ym2151/serde", "cps-oki/serde", "cps-qsound/serde"]

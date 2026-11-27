@@ -1,0 +1,13 @@
+# STATE — journal de passation (garder < 150 lignes)
+
+## Phase courante
+P0 Fondations. Prochaine carte : T000.
+
+## Fait
+- (conception, Claude, 2026-11-27) Specs digérées docs/spec/00-05 ; ref/ (MAME 0.287 igs/sound/machine/emu, crates CPU, contrat JAMMA,
+  modèle PuceArcade CPS1) ; générateurs tools/extract_romsets.py (150 romsets) et tools/gen_crypt_tables.py (13 tables) — leurs sorties
+  sont déjà dans crates/pgm-cart/src/ ; scripts/copy_roms.ps1 ; oracle ICS2115 tools/ics2115_golden.cpp + tests-data/ics2115 (9 scénarios) ; cartes T000-T702.
+- ROMs vérifiées (CRC MAME 0.287) dans roms/ : espgal, ddp3 + ddpdojblk (P4, ddpdojblk dans ddp3.zip fusionné) ; pgm (BIOS), ket, drgw2, drgw3 (P6). À ajouter pour P6 : orlegend, killbld, kov, kovplus, puzlstar, py2k2.
+
+## Blocages
+(aucun)

@@ -1,0 +1,22 @@
+[package]
+name = "cps-core"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+
+[dependencies]
+cps-qsound = { path = "../cps-qsound", features = ["serde"] }
+cps-common = { path = "../cps-common", features = ["serde"] }
+cps-cart = { path = "../cps-cart" }
+cps-gfx = { path = "../cps-gfx", features = ["serde"] }
+cps-ym2151 = { path = "../cps-ym2151", features = ["serde"] }
+cps-oki = { path = "../cps-oki", features = ["serde"] }
+cps-bus = { path = "../cps-bus", features = ["serde"] }
+puce-m68k = { workspace = true }
+puce-z80 = { workspace = true }
+serde = { version = "1", features = ["derive"] }
+bincode = "1"
+
+[dev-dependencies]
+cps-testkit = { path = "../cps-testkit" }
+png = "0.18.1"

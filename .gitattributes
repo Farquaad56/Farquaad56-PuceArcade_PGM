@@ -1,0 +1,9 @@
+# Statistiques GitHub (Linguist) : projet Rust ; références et outils ignorés.
+ref/**     linguist-vendored
+tools/**   linguist-vendored
+crates/pgm-cart/src/romsets_data.rs  linguist-generated
+crates/pgm-cart/src/crypt_tables.rs  linguist-generated
+*.rs   text eol=lf
+*.md   text eol=lf
+*.toml text eol=lf
+*.bin  binary
