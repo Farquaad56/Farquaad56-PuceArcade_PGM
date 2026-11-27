@@ -7,8 +7,7 @@ use std::path::PathBuf;
 
 use crate::config::Config;
 use crate::error::CartError;
-use crate::romset::{find_game, GameInfo};
-use pgm_common::crc32_bytes;
+use crate::romset::GameInfo;
 
 /// Source de fichiers ROM.
 pub trait FileSource: std::fmt::Debug {
@@ -304,6 +303,7 @@ mod tests {
     use super::*;
     use crate::romset::{find_game, RomSetDef};
     use std::io::Write;
+    use std::path::Path;
     use tempfile::TempDir;
 
     fn make_config(roms_dir: PathBuf) -> Config {
@@ -316,26 +316,6 @@ mod tests {
             allow_bad_crc: false,
             rtc: crate::config::RtcDate::default(),
             dips: std::collections::BTreeMap::new(),
-        }
-    }
-
-    fn make_game(name: &'static str, parent: &'static str) -> GameInfo {
-        // Romset minimal pour les tests.
-        static ROMSET: RomSetDef = RomSetDef {
-            name: "test",
-            regions: &[],
-        };
-        GameInfo {
-            name,
-            parent,
-            machine: "pgm_arm_type1_cave",
-            input: "",
-            init: "",
-            rotation: 0,
-            maker: "",
-            title: "",
-            not_working: false,
-            romset: &ROMSET,
         }
     }
 
@@ -572,8 +552,6 @@ mod tests {
 
     #[test]
     fn zip_source_contains() {
-        use pgm_common::crc32_bytes;
-
         let tmp = TempDir::new().unwrap();
         let zip_path = tmp.path().join("test.zip");
 
@@ -594,5 +572,24 @@ mod tests {
         let source = ZipSource { path: zip_path };
         assert!(source.contains("rom.bin", 0));
         assert!(!source.contains("missing.bin", 0));
+    }
+
+    #[test]
+    #[ignore] // Nécessite pgm.toml et les zips réels dans roms/
+    fn real_zips_ddpdojblk() {
+        let cfg = Config::load(Path::new("pgm.toml")).expect("pgm.toml");
+        let info = find_game("ddpdojblk").expect("ddpdojblk should exist");
+        let chain = sources_for(&cfg, info);
+
+        // ddp3_bios.u37 doit être trouvé (dans le zip parent ddp3.zip)
+        assert!(chain.contains("ddp3_bios.u37", 0));
+
+        // ddb10_10_8_434f.u45 (2 Mio) dans le zip fusionné ddp3.zip
+        let crc = pgm_common::crc32_bytes(&[0; 1]); // CRC inconnu, on teste par nom
+        assert!(chain.contains("ddb10_10_8_434f.u45", crc));
+
+        // Le fichier ddp3blk_defaults.nv de CRC 0xC2282720 doit être celui de ddpdojblk/
+        let nv_crc = 0xC2282720;
+        assert!(chain.contains("ddp3blk_defaults.nv", nv_crc));
     }
 }
