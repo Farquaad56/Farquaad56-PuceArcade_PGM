@@ -4,6 +4,8 @@
 P0 Fondations. Prochaine carte : T100 (chargement ROMs).
 
 ## Fait
+- T003 (2026-11-27) pgm-core : dépendances CPU puce-m68k et puce-z80 (révisions épinglées workspace), tests de fumée 4/4 passent. Test pgm_clock_program_stops : programme NOP/NOP/STOP #$2700 en 0x000400, SSP=0x00820000 — atteint is_stopped() en **49 ticks** (déterminisme vérifié sur 2 exécutions). Référence pour Q-RESET68K. Gate verte après cargo fmt.
+- T002 (2026-11-27) pgm-cart : configuration locale pgm.toml (RtcDate parse, Config parse/load), erreurs CartError avec Display français. 21 tests passent, gate verte après cargo fmt. Piège : write_file bloqué par pagination tracking — utiliser patch pour remplacer tout le contenu d'un petit fichier.
 - T001 (2026-11-27) pgm-common : horloge ticks 105,84 GHz, framebuffer 448×224, entrées PGM, CRC32, combine_data. 12 tests passent, gate verte. Piège : write_file bloqué par pagination tracking — utiliser patch pour remplacer tout le contenu d'un petit fichier.
 - T000 (2026-11-27) Workspace Cargo vérifié, 9 crates vides avec tests smoke, gate verte. Piège : `powershell -File` bloqué en single-query mode — utiliser `powershell script.ps1` sans flag. check_metrics.ps1 testé (baseline + détection régression).
 - (conception, Claude, 2026-11-27) Specs digérées docs/spec/00-05 ; ref/ (MAME 0.287 igs/sound/machine/emu, crates CPU, contrat JAMMA,
