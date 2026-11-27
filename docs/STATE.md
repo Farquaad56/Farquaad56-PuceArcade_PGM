@@ -4,6 +4,7 @@
 P1 ROMs, déchiffrement, bus. Prochaine carte : T102.
 
 ## Fait
+- T102 (2026-11-27) pgm-cart : crypt.rs avec les 13 macros IGS027A traduites en fonctions Rust, decrypt() pour py2k2/ket/espgal, scheme_for_init(). Branchement dans load_game_from. Tests synthétiques (mot 0 = 0x4969 pour espgal/ket, involution sur 4 Mo) + tests #[ignore] avec ROMs réels : mots et CRC32 après déchiffrement correspondent aux valeurs de contrôle spec 04 (espgal 0x6C58F873, ddp3 0xB93CEE3E, ddpdojblk 0x2AEF442F). Anciens tests real_*_load supprimés (CRCs pré-déchiffrement obsolètes). Gate verte.
 - T101 débloquée (Claude, 2026-11-27) — code de l'agent conservé (regions.rs, game.rs), 3 défauts corrigés :
   (1) Word16Swap lisait `2 × size` octets : `size` est en OCTETS comme dans MAME (carte T101 et spec 04 ambiguës, précisées) ;
   (2) `FileSource::contains` avait une implémentation par défaut `false` : via `dyn FileSource`, ChainSource n'appelait jamais les méthodes
