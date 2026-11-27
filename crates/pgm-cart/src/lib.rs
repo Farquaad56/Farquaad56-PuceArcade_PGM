@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 
 pub mod config;
+pub mod crypt;
 pub mod error;
 pub mod game;
 pub mod regions;
@@ -9,6 +10,9 @@ pub mod romset;
 #[allow(clippy::all)]
 #[rustfmt::skip]
 pub mod romsets_data;
+#[allow(clippy::all)]
+#[rustfmt::skip]
+pub mod crypt_tables;
 pub mod source;
 
 #[cfg(test)]
