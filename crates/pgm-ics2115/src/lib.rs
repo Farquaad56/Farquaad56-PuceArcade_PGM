@@ -3,5 +3,6 @@
 
 pub mod ics2115;
 pub mod output;
+pub mod regs_read;
 pub mod voice;
 pub use ics2115::{Flags, Ics2115, Osc, Timer, Voice, Vol};
