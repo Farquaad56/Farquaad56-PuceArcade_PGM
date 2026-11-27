@@ -3,6 +3,10 @@
 
 pub mod config;
 pub mod error;
+pub mod romset;
+#[allow(clippy::all)]
+pub mod romsets_data;
+pub mod source;
 
 #[cfg(test)]
 mod tests {
