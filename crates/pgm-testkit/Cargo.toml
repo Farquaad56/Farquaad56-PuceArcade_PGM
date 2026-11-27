@@ -3,3 +3,7 @@ name = "pgm-testkit"
 version.workspace = true
 edition.workspace = true
 license-file.workspace = true
+
+[dependencies]
+pgm-common = { path = "../pgm-common" }
+png = "0.18.1"
