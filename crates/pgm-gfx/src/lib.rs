@@ -3,6 +3,7 @@
 
 pub mod decode;
 pub mod palette;
+pub mod render;
 pub mod sprite_draw;
 pub mod sprite_list;
 pub mod sprite_zoom;
