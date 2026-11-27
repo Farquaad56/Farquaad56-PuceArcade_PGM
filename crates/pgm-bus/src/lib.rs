@@ -3,5 +3,8 @@
 
 #[cfg(test)]
 pub(crate) mod chip_stub;
+pub mod map68k;
 pub mod rtc;
 pub mod sound;
+#[cfg(test)]
+pub(crate) mod video_stub;
