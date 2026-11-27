@@ -5,6 +5,7 @@ pub mod decode;
 pub mod palette;
 pub mod sprite_draw;
 pub mod sprite_list;
+pub mod sprite_zoom;
 pub mod tilemap;
 pub mod video;
 
