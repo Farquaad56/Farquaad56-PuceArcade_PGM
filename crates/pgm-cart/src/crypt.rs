@@ -264,8 +264,8 @@ mod tests {
         // Espgal opère sur 0x400000 octets à partir de base 0.
         let mut region = vec![0u8; 0x400000];
         // Remplir avec des données pseudo-aléatoires (deterministic seed).
-        for i in 0..region.len() {
-            region[i] = ((i * 31) ^ 0xA5) as u8;
+        for (i, byte) in region.iter_mut().enumerate() {
+            *byte = ((i * 31) ^ 0xA5) as u8;
         }
 
         let original = region.clone();
@@ -278,8 +278,8 @@ mod tests {
     fn decrypt_is_involution_ket() {
         // Ket opère sur 0x400000 octets à partir de base 0.
         let mut region = vec![0u8; 0x400000];
-        for i in 0..region.len() {
-            region[i] = ((i * 31) ^ 0xA5) as u8;
+        for (i, byte) in region.iter_mut().enumerate() {
+            *byte = ((i * 31) ^ 0xA5) as u8;
         }
 
         let original = region.clone();
@@ -292,8 +292,8 @@ mod tests {
     fn decrypt_is_involution_py2k2() {
         // Py2k2 opère à partir de 0x100000 ; la région doit être assez grande.
         let mut region = vec![0u8; 0x600000];
-        for i in 0..region.len() {
-            region[i] = ((i * 31) ^ 0xA5) as u8;
+        for (i, byte) in region.iter_mut().enumerate() {
+            *byte = ((i * 31) ^ 0xA5) as u8;
         }
 
         let original = region.clone();

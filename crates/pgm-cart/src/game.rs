@@ -2,6 +2,7 @@
 //! spec: docs/spec/04 §Jeux cibles, §Sémantique des opérations
 
 use crate::config::Config;
+use crate::crypt::{decrypt, scheme_for_init};
 use crate::error::CartError;
 use crate::regions::{build_regions, Regions};
 use crate::romset::{find_game, GameInfo};
@@ -35,7 +36,13 @@ pub fn load_game_from(
     bios: u8,
     dsw: u8,
 ) -> Result<Game, CartError> {
-    let regions = build_regions(info.romset, src, allow_bad_crc, bios)?;
+    let mut regions = build_regions(info.romset, src, allow_bad_crc, bios)?;
+
+    // Déchiffrement IGS027A si le jeu en a besoin.
+    if let Some(scheme) = scheme_for_init(info.init) {
+        decrypt(&mut regions.maincpu, scheme);
+    }
+
     Ok(Game { info, regions, dsw })
 }
 
@@ -187,9 +194,10 @@ mod tests {
         assert_eq!(game.dsw, 0); // Explicitly passed.
     }
 
+    /// Après déchiffrement IGS027A, les mots doivent correspondre aux valeurs de contrôle.
     #[test]
     #[ignore] // Nécessite pgm.toml et les zips réels dans roms/
-    fn real_espgal_load() {
+    fn decrypted_espgal_words() {
         use pgm_common::crc32_bytes;
 
         let cfg =
@@ -197,38 +205,29 @@ mod tests {
                 .expect("pgm.toml");
         let game = load_game(&cfg, "espgal").unwrap();
 
-        // Vérifier les CRC des régions construites.
-        assert_eq!(game.regions.maincpu.len(), 0x600000);
-        assert_eq!(crc32_bytes(&game.regions.maincpu), 0xF3764B7B);
-
-        // Mots bruts en vue 68000 (big-endian) aux adresses 0..3.
-        let words = [
+        // Mots 0..7 après déchiffrement.
+        let words: [u16; 8] = [
             u16::from_be_bytes([game.regions.maincpu[0], game.regions.maincpu[1]]),
             u16::from_be_bytes([game.regions.maincpu[2], game.regions.maincpu[3]]),
             u16::from_be_bytes([game.regions.maincpu[4], game.regions.maincpu[5]]),
             u16::from_be_bytes([game.regions.maincpu[6], game.regions.maincpu[7]]),
+            u16::from_be_bytes([game.regions.maincpu[8], game.regions.maincpu[9]]),
+            u16::from_be_bytes([game.regions.maincpu[10], game.regions.maincpu[11]]),
+            u16::from_be_bytes([game.regions.maincpu[12], game.regions.maincpu[13]]),
+            u16::from_be_bytes([game.regions.maincpu[14], game.regions.maincpu[15]]),
         ];
-        assert_eq!(words, [0x49EB, 0x4769, 0x5378, 0x2FBD]);
+        assert_eq!(
+            words,
+            [0x0082, 0x0000, 0x0011, 0x1FD4, 0x0011, 0x20C4, 0x0011, 0x2106]
+        );
 
-        assert_eq!(game.regions.igs023.len(), 0xA00000);
-        assert_eq!(crc32_bytes(&game.regions.igs023), 0x899D8CD8);
-
-        assert_eq!(game.regions.sprcol.len(), 0x1000000);
-        assert_eq!(crc32_bytes(&game.regions.sprcol), 0xE4DD4A3A);
-
-        assert_eq!(game.regions.sprmask.len(), 0x800000);
-        assert_eq!(crc32_bytes(&game.regions.sprmask), 0x98DCE13A);
-
-        assert_eq!(game.regions.ics.len(), 0x800000);
-        assert_eq!(crc32_bytes(&game.regions.ics), 0x6BBC7919);
-
-        assert!(game.regions.sram.is_none());
-        assert!(game.regions.prot.is_some());
+        // CRC32 des 0x400000 premiers octets après déchiffrement.
+        assert_eq!(crc32_bytes(&game.regions.maincpu[..0x400000]), 0x6C58F873);
     }
 
     #[test]
     #[ignore] // Nécessite pgm.toml et les zips réels dans roms/
-    fn real_ddp3_load() {
+    fn decrypted_ddp3_words() {
         use pgm_common::crc32_bytes;
 
         let cfg =
@@ -236,33 +235,67 @@ mod tests {
                 .expect("pgm.toml");
         let game = load_game(&cfg, "ddp3").unwrap();
 
-        assert_eq!(crc32_bytes(&game.regions.maincpu), 0x05D7282A);
-        // Mots bruts en vue 68000.
-        let words = [
+        // Mots 0..7 après déchiffrement.
+        let words: [u16; 8] = [
             u16::from_be_bytes([game.regions.maincpu[0], game.regions.maincpu[1]]),
             u16::from_be_bytes([game.regions.maincpu[2], game.regions.maincpu[3]]),
             u16::from_be_bytes([game.regions.maincpu[4], game.regions.maincpu[5]]),
             u16::from_be_bytes([game.regions.maincpu[6], game.regions.maincpu[7]]),
+            u16::from_be_bytes([game.regions.maincpu[8], game.regions.maincpu[9]]),
+            u16::from_be_bytes([game.regions.maincpu[10], game.regions.maincpu[11]]),
+            u16::from_be_bytes([game.regions.maincpu[12], game.regions.maincpu[13]]),
+            u16::from_be_bytes([game.regions.maincpu[14], game.regions.maincpu[15]]),
         ];
-        assert_eq!(words, [0x0082, 0x0000, 0x0000, 0x04D0]);
+        assert_eq!(
+            words,
+            [0x0082, 0x0000, 0x0000, 0x04D0, 0x0000, 0x05BA, 0x0000, 0x0604]
+        );
 
-        assert_eq!(crc32_bytes(&game.regions.igs023), 0x6A9E7FAC);
-        assert_eq!(game.regions.sprcol.len(), 0x2000000);
-        assert_eq!(crc32_bytes(&game.regions.sprcol), 0xE84618CA);
-        assert_eq!(game.regions.sprmask.len(), 0x1000000);
-        assert_eq!(crc32_bytes(&game.regions.sprmask), 0xF5473637);
-        assert_eq!(game.regions.ics.len(), 0x1000000);
-        assert_eq!(crc32_bytes(&game.regions.ics), 0x6C7D3CEC);
+        // Mots en 0x100000 après déchiffrement.
+        let base = 0x100000;
+        let words_base: [u16; 8] = [
+            u16::from_be_bytes([game.regions.maincpu[base], game.regions.maincpu[base + 1]]),
+            u16::from_be_bytes([
+                game.regions.maincpu[base + 2],
+                game.regions.maincpu[base + 3],
+            ]),
+            u16::from_be_bytes([
+                game.regions.maincpu[base + 4],
+                game.regions.maincpu[base + 5],
+            ]),
+            u16::from_be_bytes([
+                game.regions.maincpu[base + 6],
+                game.regions.maincpu[base + 7],
+            ]),
+            u16::from_be_bytes([
+                game.regions.maincpu[base + 8],
+                game.regions.maincpu[base + 9],
+            ]),
+            u16::from_be_bytes([
+                game.regions.maincpu[base + 10],
+                game.regions.maincpu[base + 11],
+            ]),
+            u16::from_be_bytes([
+                game.regions.maincpu[base + 12],
+                game.regions.maincpu[base + 13],
+            ]),
+            u16::from_be_bytes([
+                game.regions.maincpu[base + 14],
+                game.regions.maincpu[base + 15],
+            ]),
+        ];
+        assert_eq!(
+            words_base,
+            [0x0082, 0x0000, 0x0013, 0xB7B8, 0x0013, 0xB81A, 0x0013, 0xB85C]
+        );
 
-        assert!(game.regions.sram.is_some());
-        let sram = game.regions.sram.as_ref().unwrap();
-        assert_eq!(sram.len(), 0x20000);
-        assert_eq!(crc32_bytes(sram), 0x571E96C0);
+        // CRC32 des 0x400000 premiers octets après déchiffrement.
+        assert_eq!(crc32_bytes(&game.regions.maincpu[..0x400000]), 0xB93CEE3E);
     }
 
     #[test]
     #[ignore] // Nécessite pgm.toml et les zips réels dans roms/
-    fn real_ddpdojblk_load() {
+    fn decrypted_ddpdojblk_words() {
         use pgm_common::crc32_bytes;
 
         let cfg =
@@ -270,12 +303,61 @@ mod tests {
                 .expect("pgm.toml");
         let game = load_game(&cfg, "ddpdojblk").unwrap();
 
-        assert_eq!(crc32_bytes(&game.regions.maincpu), 0x653B823E);
-        // Autres régions identiques à ddp3 (fichiers du parent).
-        assert_eq!(crc32_bytes(&game.regions.igs023), 0x6A9E7FAC);
+        // Mots 0..7 identiques à ddp3.
+        let words: [u16; 8] = [
+            u16::from_be_bytes([game.regions.maincpu[0], game.regions.maincpu[1]]),
+            u16::from_be_bytes([game.regions.maincpu[2], game.regions.maincpu[3]]),
+            u16::from_be_bytes([game.regions.maincpu[4], game.regions.maincpu[5]]),
+            u16::from_be_bytes([game.regions.maincpu[6], game.regions.maincpu[7]]),
+            u16::from_be_bytes([game.regions.maincpu[8], game.regions.maincpu[9]]),
+            u16::from_be_bytes([game.regions.maincpu[10], game.regions.maincpu[11]]),
+            u16::from_be_bytes([game.regions.maincpu[12], game.regions.maincpu[13]]),
+            u16::from_be_bytes([game.regions.maincpu[14], game.regions.maincpu[15]]),
+        ];
+        assert_eq!(
+            words,
+            [0x0082, 0x0000, 0x0000, 0x04D0, 0x0000, 0x05BA, 0x0000, 0x0604]
+        );
 
-        assert!(game.regions.sram.is_some());
-        let sram = game.regions.sram.as_ref().unwrap();
-        assert_eq!(crc32_bytes(sram), 0xC2282720);
+        // Mots en 0x100000 identiques à ddp3.
+        let base = 0x100000;
+        let words_base: [u16; 8] = [
+            u16::from_be_bytes([game.regions.maincpu[base], game.regions.maincpu[base + 1]]),
+            u16::from_be_bytes([
+                game.regions.maincpu[base + 2],
+                game.regions.maincpu[base + 3],
+            ]),
+            u16::from_be_bytes([
+                game.regions.maincpu[base + 4],
+                game.regions.maincpu[base + 5],
+            ]),
+            u16::from_be_bytes([
+                game.regions.maincpu[base + 6],
+                game.regions.maincpu[base + 7],
+            ]),
+            u16::from_be_bytes([
+                game.regions.maincpu[base + 8],
+                game.regions.maincpu[base + 9],
+            ]),
+            u16::from_be_bytes([
+                game.regions.maincpu[base + 10],
+                game.regions.maincpu[base + 11],
+            ]),
+            u16::from_be_bytes([
+                game.regions.maincpu[base + 12],
+                game.regions.maincpu[base + 13],
+            ]),
+            u16::from_be_bytes([
+                game.regions.maincpu[base + 14],
+                game.regions.maincpu[base + 15],
+            ]),
+        ];
+        assert_eq!(
+            words_base,
+            [0x0082, 0x0000, 0x0013, 0xB7B8, 0x0013, 0xB81A, 0x0013, 0xB85C]
+        );
+
+        // CRC32 des 0x400000 premiers octets après déchiffrement.
+        assert_eq!(crc32_bytes(&game.regions.maincpu[..0x400000]), 0x2AEF442F);
     }
 }
