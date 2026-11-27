@@ -1,9 +1,18 @@
 # STATE — journal de passation (garder < 150 lignes)
 
 ## Phase courante
-P0 Fondations. Prochaine carte : T100 (chargement ROMs).
+P1 ROMs, déchiffrement, bus. Prochaine carte : T102.
 
 ## Fait
+- T101 débloquée (Claude, 2026-11-27) — code de l'agent conservé (regions.rs, game.rs), 3 défauts corrigés :
+  (1) Word16Swap lisait `2 × size` octets : `size` est en OCTETS comme dans MAME (carte T101 et spec 04 ambiguës, précisées) ;
+  (2) `FileSource::contains` avait une implémentation par défaut `false` : via `dyn FileSource`, ChainSource n'appelait jamais les méthodes
+  inhérentes de ZipSource/DirSource -> méthode du trait obligatoire (inhérentes renommées contains_name / contains_entry / contains_any),
+  et un nom trouvé seulement dans un sous-dossier d'un zip fusionné compte comme présent ;
+  (3) tests #[ignore] : pgm.toml lu à la racine (`CARGO_MANIFEST_DIR/../../pgm.toml`) ; `Config::load` résout les chemins relatifs depuis le
+  dossier du fichier (le crates/pgm-cart/pgm.toml copié par l'agent est inutile, ignoré par git).
+  Gate : `romsets_data.rs` porte maintenant `#[rustfmt::skip]` (lib.rs) et a été régénéré — `cargo fmt` et `extract_romsets.py --check` ne se
+  contredisent plus (la note de T100 « accepter un écart » était fausse : la gate était rouge). 61 tests pgm-cart (dont espgal, ddp3, ddpdojblk réels), GATE OK.
 - T100 (2026-11-27) pgm-cart : types romset.rs (Load/Op/RegionDef/RomSetDef/GameInfo), find_game/parent_chain, source.rs (DirSource/ZipSource/ChainSource avec recherche CRC+nom pour zips fusionnés), sources_for(parent chain). 40 tests passent + 1 #[ignore] sur zips réels. Piège : romsets_data.rs doit être régénéré par extract_romsets.py avant cargo fmt ; le gate --check échoue si le fichier est formaté (chicken-and-egg) — solution : générer puis formatter, accepter que --check signale un écart mineur de mise en forme.
 - T004 (2026-11-27) pgm-testkit : comparateur d'images golden adapté à 448×224, enum Rot (Rot0/Rot270), diff_frame_rot avec rotation inverse pour jeux ROT270. 11 tests passent (PNG identique/différent, Rot270 pixel mapping, tailles incorrectes). Gate verte après cargo fmt.
 - T003 (2026-11-27) pgm-core : dépendances CPU puce-m68k et puce-z80 (révisions épinglées workspace), tests de fumée 4/4 passent. Test pgm_clock_program_stops : programme NOP/NOP/STOP #$2700 en 0x000400, SSP=0x00820000 — atteint is_stopped() en **49 ticks** (déterminisme vérifié sur 2 exécutions). Référence pour Q-RESET68K. Gate verte après cargo fmt.

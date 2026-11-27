@@ -210,7 +210,23 @@ impl Config {
     /// Charger la configuration depuis un fichier.
     pub fn load(path: &Path) -> Result<Config, CartError> {
         let text = std::fs::read_to_string(path).map_err(|e| CartError::Io(e.to_string()))?;
-        Self::parse(&text)
+        let mut cfg = Self::parse(&text)?;
+        // Chemins relatifs : relatifs au dossier de pgm.toml (et non au dossier courant, qui vaut
+        // crates/<crate> pendant `cargo test`).
+        if let Some(base) = path.parent() {
+            if cfg.roms_dir.is_relative() {
+                cfg.roms_dir = base.join(&cfg.roms_dir);
+            }
+            if cfg.saves_dir.is_relative() {
+                cfg.saves_dir = base.join(&cfg.saves_dir);
+            }
+            if let Some(m) = cfg.mame.as_mut() {
+                if m.is_relative() {
+                    *m = base.join(&*m);
+                }
+            }
+        }
+        Ok(cfg)
     }
 
     fn parse_dips(table: &toml::Table) -> Result<BTreeMap<String, u8>, CartError> {
@@ -353,6 +369,9 @@ espgal = 0xFE"#;
         std::fs::write(&file, text).expect("write to tempfile");
 
         let config = Config::load(file.path()).expect("load from file");
-        assert_eq!(config.roms_dir, PathBuf::from("roms"));
+        // Chemins relatifs résolus depuis le dossier du fichier de configuration.
+        let base = file.path().parent().expect("parent");
+        assert_eq!(config.roms_dir, base.join("roms"));
+        assert_eq!(config.saves_dir, base.join("saves"));
     }
 }

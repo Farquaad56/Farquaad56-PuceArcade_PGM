@@ -24,7 +24,7 @@ Les régions sont des tableaux d'octets dans l'ORDRE DE LA RÉGION MAME :
 |---|---|
 | Load Byte | `r[offset + i] = f[i]` pour i < size |
 | Load Byte16 | `r[offset + 2i] = f[i]` pour i < size (un octet sur deux) |
-| Load Word16Swap | maincpu : le fichier contient des mots petit-boutistes -> `r[offset + 2i] = f[2i+1]`, `r[offset + 2i + 1] = f[2i]` ; autre région : copie inversée identique |
+| Load Word16Swap | `size` en OCTETS : pour i < size/2 : `r[offset + 2i] = f[2i+1]`, `r[offset + 2i + 1] = f[2i]` (le fichier contient des mots petit-boutistes) |
 | Continue | suite du DERNIER fichier chargé : `size` octets suivants à `offset` (même mode) |
 | Ignore | saute `size` octets du dernier fichier |
 | NoDump | aucun octet (région laissée à `fill`) ; le jeu reste chargeable |

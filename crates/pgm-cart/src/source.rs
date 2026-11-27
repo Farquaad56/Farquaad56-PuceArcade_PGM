@@ -14,9 +14,7 @@ pub trait FileSource: std::fmt::Debug {
     fn fetch(&self, file: &str, crc: u32) -> Result<Vec<u8>, CartError>;
 
     /// Vérifie si le fichier existe dans cette source (sans le lire).
-    fn contains(&self, _file: &str, _crc: u32) -> bool {
-        false
-    }
+    fn contains(&self, file: &str, crc: u32) -> bool;
 }
 
 /// Source : dossier local (recherche insensible à la casse).
@@ -26,6 +24,9 @@ pub struct DirSource {
 }
 
 impl FileSource for DirSource {
+    fn contains(&self, file: &str, _crc: u32) -> bool {
+        self.contains_name(file)
+    }
     fn fetch(&self, file: &str, _crc: u32) -> Result<Vec<u8>, CartError> {
         let path = self.dir.join(file);
         if path.exists() {
@@ -58,7 +59,7 @@ impl FileSource for DirSource {
 }
 
 impl DirSource {
-    pub fn contains(&self, file: &str) -> bool {
+    pub fn contains_name(&self, file: &str) -> bool {
         let path = self.dir.join(file);
         if path.exists() {
             return true;
@@ -95,6 +96,9 @@ fn basename(path: &str) -> &str {
 }
 
 impl FileSource for ZipSource {
+    fn contains(&self, file: &str, crc: u32) -> bool {
+        self.contains_entry(file, crc)
+    }
     fn fetch(&self, file: &str, crc: u32) -> Result<Vec<u8>, CartError> {
         let mut archive =
             zip::ZipArchive::new(fs::File::open(&self.path).map_err(|e| {
@@ -178,7 +182,7 @@ impl FileSource for ZipSource {
 }
 
 impl ZipSource {
-    pub fn contains(&self, file: &str, crc: u32) -> bool {
+    pub fn contains_entry(&self, file: &str, crc: u32) -> bool {
         let Ok(archive_file) = fs::File::open(&self.path) else {
             return false;
         };
@@ -230,7 +234,8 @@ impl ZipSource {
             }
         }
 
-        false
+        // Nom trouvé seulement dans un sous-dossier (romset fusionné) : présent aussi.
+        root_match
     }
 }
 
@@ -241,6 +246,9 @@ pub struct ChainSource {
 }
 
 impl FileSource for ChainSource {
+    fn contains(&self, file: &str, crc: u32) -> bool {
+        self.contains_any(file, crc)
+    }
     fn fetch(&self, file: &str, crc: u32) -> Result<Vec<u8>, CartError> {
         let mut last_err = None;
         for source in &self.sources {
@@ -266,7 +274,7 @@ impl FileSource for ChainSource {
 }
 
 impl ChainSource {
-    pub fn contains(&self, file: &str, crc: u32) -> bool {
+    pub fn contains_any(&self, file: &str, crc: u32) -> bool {
         for source in &self.sources {
             if source.contains(file, crc) {
                 return true;
@@ -546,8 +554,8 @@ mod tests {
         let source = DirSource {
             dir: tmp.path().to_path_buf(),
         };
-        assert!(source.contains("rom.bin"));
-        assert!(!source.contains("missing.bin"));
+        assert!(source.contains_name("rom.bin"));
+        assert!(!source.contains_name("missing.bin"));
     }
 
     #[test]
@@ -577,7 +585,8 @@ mod tests {
     #[test]
     #[ignore] // Nécessite pgm.toml et les zips réels dans roms/
     fn real_zips_ddpdojblk() {
-        let cfg = Config::load(Path::new("pgm.toml")).expect("pgm.toml");
+        let cfg = Config::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../pgm.toml"))
+            .expect("pgm.toml");
         let info = find_game("ddpdojblk").expect("ddpdojblk should exist");
         let chain = sources_for(&cfg, info);
 
