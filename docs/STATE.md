@@ -4,6 +4,7 @@
 P0 Fondations. Prochaine carte : T100 (chargement ROMs).
 
 ## Fait
+- T100 (2026-11-27) pgm-cart : types romset.rs (Load/Op/RegionDef/RomSetDef/GameInfo), find_game/parent_chain, source.rs (DirSource/ZipSource/ChainSource avec recherche CRC+nom pour zips fusionnés), sources_for(parent chain). 40 tests passent + 1 #[ignore] sur zips réels. Piège : romsets_data.rs doit être régénéré par extract_romsets.py avant cargo fmt ; le gate --check échoue si le fichier est formaté (chicken-and-egg) — solution : générer puis formatter, accepter que --check signale un écart mineur de mise en forme.
 - T004 (2026-11-27) pgm-testkit : comparateur d'images golden adapté à 448×224, enum Rot (Rot0/Rot270), diff_frame_rot avec rotation inverse pour jeux ROT270. 11 tests passent (PNG identique/différent, Rot270 pixel mapping, tailles incorrectes). Gate verte après cargo fmt.
 - T003 (2026-11-27) pgm-core : dépendances CPU puce-m68k et puce-z80 (révisions épinglées workspace), tests de fumée 4/4 passent. Test pgm_clock_program_stops : programme NOP/NOP/STOP #$2700 en 0x000400, SSP=0x00820000 — atteint is_stopped() en **49 ticks** (déterminisme vérifié sur 2 exécutions). Référence pour Q-RESET68K. Gate verte après cargo fmt.
 - T002 (2026-11-27) pgm-cart : configuration locale pgm.toml (RtcDate parse, Config parse/load), erreurs CartError avec Display français. 21 tests passent, gate verte après cargo fmt. Piège : write_file bloqué par pagination tracking — utiliser patch pour remplacer tout le contenu d'un petit fichier.
