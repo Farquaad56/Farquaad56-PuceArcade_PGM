@@ -1,6 +1,7 @@
 //! pgm-ics2115 — ICS2115 (port MAME) + adaptateur cadencé (horloges ICS).
 #![forbid(unsafe_code)]
 
+pub mod clocked;
 pub mod ics2115;
 pub mod output;
 pub mod port;
