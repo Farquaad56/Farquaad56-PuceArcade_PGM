@@ -4,6 +4,7 @@
 P1 ROMs, déchiffrement, bus. Prochaine carte : T402.
 
 ## Fait
+- T403 (2026-11-28) pgm-core : API publique — boucle, entrées, audio 33 075 Hz par trame. audio.rs avec mix_audio() et take_audio() ; intégration dans run_frame (sched.rs). Mélanges ICS2115 → mono f32 [-1,1] à 33 075 Hz (TICKS_PER_AUDIO_SAMPLE=3 200 000 ticks) ; échantillons post-frame conservés pour trame suivante. lib.rs : constantes FRAME_HZ/AUDIO_HZ + ré-exports Machine/Config/Game/RtcDate/load_game/Framebuffer/PgmInputs. Tests : comptage (559/trame, 1118 sur 2), silence à zéro, mix unitaire (4 échantillons avec valeurs exactes), clamp (40000+40000 → 1.0). Piège corrigé : clippy identity_op sur (-200 + 0) — utiliser -200f32 directement ; imports pgm_cart doivent pointer vers sous-modules (config::Config, game::Game). Gate verte.
 - T401 débloquée (Claude, 2026-11-28) — host68k.rs (split, Bus, on_tick : +5292 ticks, rattrapage son, events, fin de trame absolue), sched.rs
   (run_frame, finish_instruction), events.rs vide (T402). Les tests exigés par la carte passaient (NOP, dérive, latch_68k_to_z80, déterminisme) ;
   bloquaient : 2 tests AJOUTÉS par l'agent (`sound_latch_write_visible`) dont le programme encodait l'adresse $C00004 en `C0 00 00 04`
