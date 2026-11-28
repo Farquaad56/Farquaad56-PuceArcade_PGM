@@ -6,6 +6,8 @@ pub(crate) mod chip_stub;
 pub mod ics_chip;
 pub mod map68k;
 mod map68k_io;
+#[cfg(test)]
+mod map68k_pgm;
 pub mod rtc;
 pub mod sound;
 pub mod video_port;

@@ -45,6 +45,9 @@ mod tests {
         PgmBus {
             map: MapKind::Cave,
             rom,
+            rom_end: 0x3FFFFF,
+            nop_range: None,
+            shared_ram: None,
             ram: vec![0; 0x20000],
             palette: vec![0; 0x900],
             video,

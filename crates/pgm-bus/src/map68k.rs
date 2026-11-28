@@ -54,6 +54,12 @@ pub struct PgmBus<V: VideoPort, C: SoundChip> {
     /// ROM 68000 : non sauvegardée (rechargée depuis le jeu, T407).
     #[cfg_attr(feature = "serde", serde(skip))]
     pub rom: Vec<u8>,
+    /// Last visible ROM byte address (Cave/PGM: 0x3FFFFF; drgw2: 0x1FFFFF; killbld/drgw3: 0x2FFFFF).
+    pub rom_end: u32,
+    /// Read-0/write-ignore range (e.g. drgw2 protection at 0xD00000-0xD00FFF).
+    pub nop_range: Option<(u32, u32)>,
+    /// Shared protection RAM (base address, word count); killbld/drgw3: 0x300000, 0x2000 words.
+    pub shared_ram: Option<(u32, Vec<u16>)>,
     /// Main RAM (128 Kio = 0x20000 words). Mirrored at 0x800000-0x8FFFFF.
     pub ram: Vec<u16>,
     /// Palette RAM (0x900 words).
@@ -85,6 +91,9 @@ impl<V: VideoPort, C: SoundChip> PgmBus<V, C> {
         Self {
             map,
             rom,
+            rom_end: 0x3FFFFF,
+            nop_range: None,
+            shared_ram: None,
             ram,
             palette,
             video,
@@ -94,6 +103,22 @@ impl<V: VideoPort, C: SoundChip> PgmBus<V, C> {
             sound,
             irq4: false,
             irq6: false,
+        }
+    }
+
+    /// Configure ROM end address, nop range, and shared protection RAM for PGM standard games.
+    pub fn configure(
+        &mut self,
+        rom_end: u32,
+        nop: Option<(u32, u32)>,
+        shared: Option<(u32, usize)>,
+    ) {
+        self.rom_end = rom_end;
+        self.nop_range = nop;
+        if let Some((base, word_count)) = shared {
+            self.shared_ram = Some((base, vec![0; word_count]));
+        } else {
+            self.shared_ram = None;
         }
     }
 
@@ -129,8 +154,23 @@ impl<V: VideoPort, C: SoundChip> PgmBus<V, C> {
             return val;
         }
 
-        // (2) ROM: Cave and Pgm both use 0..=0x3FFFFF
-        if (0..=0x3FFFFF).contains(&addr) {
+        // (2) nop_range: read returns 0 (e.g. drgw2 protection at 0xD00000-0xD00FFF)
+        if let Some((start, end)) = self.nop_range {
+            if (start..=end).contains(&addr) {
+                return 0;
+            }
+        }
+
+        // (3) Shared protection RAM (e.g. killbld/drgw3 at 0x300000, 0x2000 words)
+        if let Some((base, ref ram)) = self.shared_ram {
+            if addr >= base && addr < base + (ram.len() as u32) * 2 {
+                let word = ((addr - base) >> 1) as usize;
+                return ram[word];
+            }
+        }
+
+        // (4) ROM: up to rom_end (Cave/PGM: 0x3FFFFF; drgw2: 0x1FFFFF; killbld/drgw3: 0x2FFFFF)
+        if addr <= self.rom_end {
             let word_addr = addr as usize;
             if word_addr + 1 < self.rom.len() {
                 return (self.rom[word_addr] as u16) << 8 | (self.rom[word_addr + 1] as u16);
@@ -139,7 +179,7 @@ impl<V: VideoPort, C: SoundChip> PgmBus<V, C> {
             return 0;
         }
 
-        // (3) RAM: 0x800000-0x8FFFFF, mirrored at 0x20000 words
+        // (5) RAM: 0x800000-0x8FFFFF, mirrored at 0x20000 words
         if (0x800000..=0x8FFFFF).contains(&addr) {
             let word = ((addr & 0x1FFFF) >> 1) as usize;
             return self.ram[word];
@@ -190,12 +230,28 @@ impl<V: VideoPort, C: SoundChip> PgmBus<V, C> {
             return;
         }
 
-        // (2) ROM writes ignored
-        if (0..=0x3FFFFF).contains(&addr) {
+        // (2) nop_range: write ignored (e.g. drgw2 protection at 0xD00000-0xD00FFF)
+        if let Some((start, end)) = self.nop_range {
+            if (start..=end).contains(&addr) {
+                return;
+            }
+        }
+
+        // (3) Shared protection RAM (e.g. killbld/drgw3 at 0x300000, 0x2000 words)
+        if let Some((base, ref mut ram)) = self.shared_ram {
+            if addr >= base && addr < base + (ram.len() as u32) * 2 {
+                let word = ((addr - base) >> 1) as usize;
+                ram[word] = combine_data(ram[word], data, uds, lds);
+                return;
+            }
+        }
+
+        // (4) ROM writes ignored (up to rom_end)
+        if addr <= self.rom_end {
             return;
         }
 
-        // (3) RAM: 0x800000-0x8FFFFF, mirrored at 0x20000 words
+        // (5) RAM: 0x800000-0x8FFFFF, mirrored at 0x20000 words
         if (0x800000..=0x8FFFFF).contains(&addr) {
             let word = ((addr & 0x1FFFF) >> 1) as usize;
             self.ram[word] = combine_data(self.ram[word], data, uds, lds);
