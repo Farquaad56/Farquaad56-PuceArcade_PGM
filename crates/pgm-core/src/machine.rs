@@ -223,8 +223,20 @@ pub mod testutil {
         let regions = Regions {
             maincpu: rom_data,
             igs023: vec![0xFFu8; 0x20000], // tout transparent
-            sprcol: vec![0u8; 0x100],
-            sprmask: vec![0xFFu8; 0x100],
+            sprcol: {
+                let mut v = vec![0u8; 0x100];
+                v[8] = 0x01;
+                v
+            }, // pixel 0 valeur 1 (test T402)
+            sprmask: {
+                let mut v = vec![0xFFu8; 0x100];
+                v[0] = 0x10;
+                v[1] = 0x00;
+                v[2] = 0x00;
+                v[3] = 0x00;
+                v[4] = 0xFE;
+                v
+            }, // test T402
             ics: vec![0u8; 0x1000],
             sram: None,
             prot: None,

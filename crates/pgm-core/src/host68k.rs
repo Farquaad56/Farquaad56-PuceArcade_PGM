@@ -16,6 +16,13 @@ pub struct Host68k<'a> {
     pub now: &'a mut Tick,
     pub frame_done: &'a mut bool,
     pub frame_start: Tick,
+    // T402 : champs pour les événements de trame
+    pub fb: &'a mut pgm_common::Framebuffer,
+    pub frame: &'a mut u64,
+    pub next_irq4: &'a mut Tick,
+    pub next_vblank: &'a mut Tick,
+    pub next_rtc: &'a mut Tick,
+    pub irq4_disabled: bool,
 }
 
 impl super::machine::Machine {
@@ -29,6 +36,13 @@ impl super::machine::Machine {
                 now: &mut self.now,
                 frame_done: &mut self.frame_done,
                 frame_start: self.frame_start,
+                // T402 : champs pour les événements de trame
+                fb: &mut self.fb,
+                frame: &mut self.frame,
+                next_irq4: &mut self.next_irq4,
+                next_vblank: &mut self.next_vblank,
+                next_rtc: &mut self.next_rtc,
+                irq4_disabled: self.irq4_disabled,
             },
         )
     }
@@ -213,5 +227,143 @@ mod tests {
 
         // Même état Z80
         assert_eq!(m1.z80.regs.pc, m2.z80.regs.pc, "Z80 PC differs");
+    }
+
+    /// Programme IRQ : vecteurs niveau 4 (0x600) et 6 (0x500), compteurs en RAM.
+    fn irq_counter_machine() -> Machine {
+        // Vecteurs de reset + IRQ
+        let program: Vec<(u32, &[u8])> = vec![
+            (0x000000, &[0x00, 0x82, 0x00, 0x00]), // SSP
+            (0x000004, &[0x00, 0x00, 0x04, 0x00]), // PC = 0x400
+            (0x000070, &[0x00, 0x00, 0x06, 0x00]), // IRQ niveau 4 -> 0x600
+            (0x000078, &[0x00, 0x00, 0x05, 0x00]), // IRQ niveau 6 -> 0x500
+            // Programme principal : masque IRQ, boucle
+            (0x400, &[0x46, 0xFC, 0x20, 0x00, 0x60, 0xFE]),
+            // IRQ6 handler : inc compteur en 0x801000, RTE
+            (0x500, &[0x52, 0xB9, 0x00, 0x80, 0x10, 0x00, 0x4E, 0x73]),
+            // IRQ4 handler : inc compteur en 0x801004, RTE
+            (0x600, &[0x52, 0xB9, 0x00, 0x80, 0x10, 0x04, 0x4E, 0x73]),
+        ];
+
+        let game = testutil::synthetic_game(&program);
+        Machine::new(game, RtcDate::default()).unwrap()
+    }
+
+    fn read_irq6_counter(m: &mut Machine) -> u32 {
+        // Long at byte address 0x801000 (from ADDQ.L #1,$801000 in IRQ6 handler)
+        let hi = m.bus.read16(0x801000, true, true);
+        let lo = m.bus.read16(0x801002, true, true);
+        ((hi as u32) << 16) | (lo as u32)
+    }
+
+    fn read_irq4_counter(m: &mut Machine) -> u32 {
+        // Long at byte address 0x801004 (from ADDQ.L #1,$801004 in IRQ4 handler)
+        let hi = m.bus.read16(0x801004, true, true);
+        let lo = m.bus.read16(0x801006, true, true);
+        ((hi as u32) << 16) | (lo as u32)
+    }
+
+    #[test]
+    fn irq4_irq6_counters() {
+        let mut m = irq_counter_machine();
+
+        // Après 1 trame : IRQ6=1, IRQ4=0 (Q-IRQ4 : pas d'IRQ4 à la trame 0)
+        m.run_frame();
+        assert_eq!(read_irq6_counter(&mut m), 1, "IRQ6 counter after 1 frame");
+        assert_eq!(read_irq4_counter(&mut m), 0, "IRQ4 counter after 1 frame");
+
+        // Après 10 trames : IRQ6=10, IRQ4=9 (IRQ4 commence à la trame 2)
+        for _ in 1..10 {
+            m.run_frame();
+        }
+        assert_eq!(
+            read_irq6_counter(&mut m),
+            10,
+            "IRQ6 counter after 10 frames"
+        );
+        assert_eq!(read_irq4_counter(&mut m), 9, "IRQ4 counter after 10 frames");
+    }
+
+    #[test]
+    fn irq4_disabled() {
+        let mut m = irq_counter_machine();
+        m.irq4_disabled = true;
+
+        for _ in 0..10 {
+            m.run_frame();
+        }
+
+        assert_eq!(read_irq6_counter(&mut m), 10, "IRQ6 still fires");
+        assert_eq!(read_irq4_counter(&mut m), 0, "IRQ4 disabled - no count");
+    }
+
+    #[test]
+    fn render_palette_color() {
+        // Programme : palette[0x3FF] = rouge (0xFF0000), boucle
+        let program: Vec<(u32, &[u8])> = vec![
+            (0x000000, &[0x00, 0x82, 0x00, 0x00]), // SSP
+            (0x000004, &[0x00, 0x00, 0x04, 0x00]), // PC = 0x400
+            // MOVE.W #$7C00,($A007FE).L -> palette[0x3FF] = rouge (offset 0x7FE = 0x3FF*2)
+            (0x400, &[0x33, 0xFC, 0x7C, 0x00, 0x00, 0xA0, 0x07, 0xFE]),
+            // Boucle
+            (0x408, &[0x60, 0xFE]),
+        ];
+
+        let game = testutil::synthetic_game(&program);
+        let mut m = Machine::new(game, RtcDate::default()).unwrap();
+
+        m.run_frame();
+
+        // Pixel (0,0) doit être rouge après rendu
+        assert_eq!(m.fb.pixels[0], 0xFF0000, "pixel(0,0) should be red");
+    }
+
+    #[test]
+    fn vblank_sprite_latch_order() {
+        // ADR-004 : sprite écrit en trame N apparaît en trame N+1
+        // Programme exact de la carte T402
+        let program: Vec<(u32, &[u8])> = vec![
+            (0x000000, &[0x00, 0x82, 0x00, 0x00]), // SSP
+            (0x000004, &[0x00, 0x00, 0x04, 0x00]), // PC = 0x400
+            // MOVE.W #$000A,($800000).L -> sprmask[0] = $000A (sprite actif)
+            (0x400, &[0x33, 0xFC, 0x00, 0x0A, 0x00, 0x80, 0x00, 0x00]),
+            // MOVE.W #$0014,($800004).L -> sprmask[2] = $0014 (y=20)
+            (0x408, &[0x33, 0xFC, 0x00, 0x14, 0x00, 0x80, 0x00, 0x02]),
+            // MOVE.W #$0100,($800008).L -> sprmask[4] = $0100 (width=3)
+            (0x410, &[0x33, 0xFC, 0x01, 0x00, 0x00, 0x80, 0x00, 0x04]),
+            // MOVE.W #$0000,($80000C).L -> sprmask[6] = $0000 (end of list)
+            (0x418, &[0x33, 0xFC, 0x00, 0x00, 0x00, 0x80, 0x00, 0x06]),
+            // MOVE.W #$0201,($800010).L -> sprcol[0] = $0201 (palette 1)
+            (0x420, &[0x33, 0xFC, 0x02, 0x01, 0x00, 0x80, 0x00, 0x08]),
+            // MOVE.W #$03E0,($A00084).L -> palette[0x42] = vert (RGB565)
+            (0x428, &[0x33, 0xFC, 0x03, 0xE0, 0x00, 0xA0, 0x00, 0x42]),
+            // Boucle
+            (0x430, &[0x60, 0xFE]),
+        ];
+
+        let game = testutil::synthetic_game(&program);
+        let mut m = Machine::new(game, RtcDate::default()).unwrap();
+
+        // Trame 1 : sprite écrit mais pas encore latché -> pixel noir
+        m.run_frame();
+        let pixel_after_1 = m.fb.pixels[20 * 448 + 10];
+        assert_eq!(pixel_after_1, 0x000000, "frame 1: sprite not yet visible");
+
+        // Trame 2 : sprite latché au VBLANK précédent -> pixel vert
+        m.run_frame();
+        let pixel_after_2 = m.fb.pixels[20 * 448 + 10];
+        assert_eq!(pixel_after_2, 0x00FF00, "frame 2: sprite visible (green)");
+    }
+
+    #[test]
+    fn rtc_advances_one_second() {
+        let mut m = nop_loop_machine();
+
+        // 60 trames ≈ 1.0137s -> RTC doit avancer d'une seconde
+        for _ in 0..60 {
+            m.run_frame();
+        }
+
+        assert_eq!(m.bus.rtc.date.6, 1, "RTC should advance by 1 second");
     }
 }
