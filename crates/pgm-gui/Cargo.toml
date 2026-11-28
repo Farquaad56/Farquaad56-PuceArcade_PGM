@@ -17,6 +17,7 @@ pgm-cart = { path = "../pgm-cart" }
 pgm-core = { path = "../pgm-core" }
 pgm-gfx = { path = "../pgm-gfx" }
 pgm-bus = { path = "../pgm-bus" }
+pgm-prot = { path = "../pgm-prot" }
 puce-m68k = { workspace = true }
 puce-z80 = { workspace = true }
 puce-jamma = { workspace = true }

@@ -19,7 +19,7 @@ pub const SCREEN_W: u32 = 448;
 pub const SCREEN_H: u32 = 224;
 
 pub struct PgmBoard {
-    machine: pgm_core::Machine,
+    pub(crate) machine: pgm_core::Machine,
     info: BoardInfo,
     dsw: u8,
     /// Fichier NVRAM (`<saves>/<jeu>.nv`), relu au chargement et écrit à la fermeture.
@@ -338,6 +338,10 @@ impl JammaBoard for PgmBoard {
     fn load_state(&mut self, data: &[u8]) -> Result<(), String> {
         self.machine.load_state(data)
     }
+
+    fn debug(&mut self) -> Option<&mut dyn puce_jamma::debug::BoardDebug> {
+        Some(self)
+    }
 }
 
 #[cfg(test)]
@@ -347,7 +351,7 @@ pub(crate) mod tests {
     use pgm_cart::regions::Regions;
 
     /// Programme minimal : vecteurs de reset, boucle BRA.S *.
-    fn synthetic_board() -> PgmBoard {
+    pub(crate) fn synthetic_board() -> PgmBoard {
         let program: Vec<(u32, &[u8])> = vec![
             (0x000000, &[0x00, 0x82, 0x00, 0x00]), // SSP = 0x820000
             (0x000004, &[0x00, 0x00, 0x04, 0x00]), // PC = 0x400
