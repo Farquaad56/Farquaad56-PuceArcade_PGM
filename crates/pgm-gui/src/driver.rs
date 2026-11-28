@@ -1,7 +1,7 @@
 //! `PgmDriver` : catalogue et chargement des jeux PGM pour le frontal JAMMA (T502).
 
 use std::path::PathBuf;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use pgm_cart::config::Config;
@@ -16,19 +16,27 @@ use crate::board::PgmBoard;
 /// Jeux prioritaires, affichés en tête de liste.
 const FIRST: [&str; 3] = ["espgal", "ddp3", "ddpdojblk"];
 
-/// Durée de validité de la liste des jeux (le frontal la demande à chaque image).
-const GAMES_TTL: Duration = Duration::from_secs(2);
+/// Age au-dela duquel la liste des jeux est relue en arriere-plan (le frontal la demande a chaque
+/// image : un scan des zips sur son fil coupe le son).
+const GAMES_TTL: Duration = Duration::from_secs(5);
+
+/// Derniere liste des jeux et etat du rafraichissement.
+struct GamesCache {
+    list: Vec<GameEntry>,
+    at: Instant,
+    scanning: bool,
+}
 
 pub struct PgmDriver {
     pub cfg: Config,
-    cache: Mutex<Option<(Instant, Vec<GameEntry>)>>,
+    cache: Arc<Mutex<Option<GamesCache>>>,
 }
 
 impl PgmDriver {
     pub fn new(cfg: Config) -> Self {
         Self {
             cfg,
-            cache: Mutex::new(None),
+            cache: Arc::new(Mutex::new(None)),
         }
     }
 
@@ -98,15 +106,32 @@ impl BoardDriver for PgmDriver {
 
     /// Jeux PGM (prioritaires en tête) dans l'ordre de la table GAMES.
     fn games(&self) -> Vec<GameEntry> {
-        let mut cache = self.cache.lock().unwrap_or_else(|e| e.into_inner());
-        if let Some((at, list)) = cache.as_ref() {
-            if at.elapsed() < GAMES_TTL {
-                return list.clone();
-            }
+        let mut guard = self.cache.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(c) = guard.as_mut() else {
+            // premier appel (démarrage) : scan synchrone
+            let list = self.scan_games();
+            *guard = Some(GamesCache {
+                list: list.clone(),
+                at: Instant::now(),
+                scanning: false,
+            });
+            return list;
+        };
+        if c.at.elapsed() >= GAMES_TTL && !c.scanning {
+            c.scanning = true;
+            let cfg = self.cfg.clone();
+            let cache = Arc::clone(&self.cache);
+            std::thread::spawn(move || {
+                let list = PgmDriver::new(cfg).scan_games();
+                let mut g = cache.lock().unwrap_or_else(|e| e.into_inner());
+                *g = Some(GamesCache {
+                    list,
+                    at: Instant::now(),
+                    scanning: false,
+                });
+            });
         }
-        let list = self.scan_games();
-        *cache = Some((Instant::now(), list.clone()));
-        list
+        c.list.clone()
     }
 
     fn default_game(&self) -> Option<String> {
