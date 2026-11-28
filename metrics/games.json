@@ -1,10 +1,12 @@
 {
-  "pass": 3,
+  "pass": 5,
   "fail": 0,
-  "total": 3,
+  "total": 5,
   "games": {
     "ddp3": true,
     "ddpdojblk": true,
-    "espgal": true
+    "espgal": true,
+    "ket": true,
+    "pgm": true
   }
 }
