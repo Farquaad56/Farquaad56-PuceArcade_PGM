@@ -123,44 +123,25 @@ impl Asic3 {
 
     /// Read from ASIC3 (pgm_asic3_r from MAME).
     pub fn read(&mut self) -> u16 {
-        match self.reg {
+        let result = match self.reg {
             0x00 => {
                 // Region bit injected into latch[0]
-                let region_bit = ((self.region << 3) & 0x08) as u8;
-                (self.latch[0] & 0xF7 | region_bit) as u16
+                let region_bit = (self.region << 3) & 0x08;
+                (self.latch[0] as u16 & 0xF7) | region_bit
             }
             0x01 => self.latch[1] as u16,
             0x02 => {
                 // Region bit injected into latch[2]
-                let region_bit = ((self.region << 6) & 0x80) as u8;
-                (self.latch[2] & 0x7F | region_bit) as u16
+                let region_bit = (self.region << 6) & 0x80;
+                (self.latch[2] as u16 & 0x7F) | region_bit
             }
             0x03 => {
-                // bitswap<8>(hold, 5,2,9,7,10,13,12,15)
+                // bitswap<8>(hold, 5,2,9,7,10,13,12,15) : le PREMIER bit cité devient le bit 7 du résultat
+                // (bit 7 <- 5, 6 <- 2, 5 <- 9, 4 <- 7, 3 <- 10, 2 <- 13, 1 <- 12, 0 <- 15)
+                const SRC: [u16; 8] = [5, 2, 9, 7, 10, 13, 12, 15];
                 let mut result: u16 = 0;
-                if (self.hold >> 5) & 1 != 0 {
-                    result |= 1 << 0;
-                }
-                if (self.hold >> 2) & 1 != 0 {
-                    result |= 1 << 1;
-                }
-                if (self.hold >> 9) & 1 != 0 {
-                    result |= 1 << 2;
-                }
-                if (self.hold >> 7) & 1 != 0 {
-                    result |= 1 << 3;
-                }
-                if (self.hold >> 10) & 1 != 0 {
-                    result |= 1 << 4;
-                }
-                if (self.hold >> 13) & 1 != 0 {
-                    result |= 1 << 5;
-                }
-                if (self.hold >> 12) & 1 != 0 {
-                    result |= 1 << 6;
-                }
-                if (self.hold >> 15) & 1 != 0 {
-                    result |= 1 << 7;
+                for (i, b) in SRC.iter().enumerate() {
+                    result |= ((self.hold >> b) & 1) << (7 - i);
                 }
                 result
             }
@@ -184,19 +165,24 @@ impl Asic3 {
             0x33 => 0x49, // "I"
             0x34 => 0x32, // "2"
             _ => 0,
-        }
+        };
+        result
     }
 
     /// Write to ASIC3 (pgm_asic3_w from MAME).
+    /// `offset` = offset en mots dans 0xC04000-0xC0400F (write16sm de MAME).
+    /// Seul offset==0 sélectionne le registre ; tous les autres sont des écritures de données.
     pub fn write(&mut self, offset: u8, data: u16) {
         if offset == 0 {
             self.reg = data as u8;
             return;
         }
 
+        // All non-zero offsets go through the same switch on m_asic3_reg
         match self.reg {
             0x00..=0x02 => {
-                self.latch[self.reg as usize] = (data << 1) as u8;
+                // MAME: m_asic3_latch[m_asic3_reg] = data << 1; (u8 truncation)
+                self.latch[self.reg as usize] = ((data << 1) & 0xFF) as u8;
             }
             0x40 => {
                 self.hilo = (self.hilo << 8) | data;
@@ -226,7 +212,7 @@ impl Asic3 {
             0xA0 => {
                 self.hold = 0;
             }
-            _ => {} // MAME logs error here
+            _ => {} // MAME : logerror
         }
     }
 
@@ -273,19 +259,19 @@ mod tests {
         asic.write(0, 0x00);
         asic.write(1, 0x1234);
         // Read back - reg 0 applies mask & 0xF7 and ORs region bit at bit 3
-        // (0x1234 << 1) = 0x2468 -> u8 = 0x68; masked: 0x68 & 0xF7 = 0x60
+        // (0x1234 << 1) = 0x2468; truncated to u8: 0x68; masked: 0x68 & 0xF7 = 0x60
         assert_eq!(asic.read(), 0x60);
 
         // Write to latch[1] via reg 1, offset 1
         asic.write(0, 0x01);
         asic.write(1, 0xABCD);
-        assert_eq!(asic.read(), (0xABCD << 1) & 0xFF);
+        // (0xABCD << 1) = 0x1599A; truncated to u8: 0x9A
+        assert_eq!(asic.read(), 0x9A);
 
         // Write to latch[2] via reg 2, offset 1
         asic.write(0, 0x02);
         asic.write(1, 0xFFFF);
-        // Reg 2 read applies mask & 0x7F (clears bit 7) and ORs region bit at bit 7
-        // For region=0: (0xFFFF << 1) = 0xFFFE -> u8 = 0xFE; masked: 0xFE & 0x7F = 0x7E
+        // (0xFFFF << 1) = 0x1FFFE; truncated to u8: 0xFE; masked: 0xFE & 0x7F = 0x7E
         assert_eq!(asic.read(), 0x7E);
     }
 
@@ -332,8 +318,27 @@ mod tests {
         asic.write(0, 0x03);
         let result = asic.read();
 
-        // The exact value depends on the computation, but it should be deterministic
         assert!(result < 256); // bitswap<8> produces 8-bit result
+
+        // Valeurs exactes de bitswap<8>(hold, 5,2,9,7,10,13,12,15) (MAME) :
+        let mut a = Asic3::new(0);
+        a.reg = 0x03;
+        for (hold, want) in [
+            (0x0020u16, 0x80u16),
+            (0x0004, 0x40),
+            (0x0200, 0x20),
+            (0x0080, 0x10),
+            (0x0400, 0x08),
+            (0x2000, 0x04),
+            (0x1000, 0x02),
+            (0x8000, 0x01),
+            (0xFFFF, 0xFF),
+            (0x4B5B, 0x20),
+            (0x1234, 0xE2),
+        ] {
+            a.hold = hold;
+            assert_eq!(a.read(), want, "hold={hold:04X}");
+        }
     }
 
     #[test]

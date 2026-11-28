@@ -82,6 +82,7 @@ impl Protection {
             }
             Protection::Asic3(asic) => {
                 if (0xC04000..=0xC0400F).contains(&addr) {
+                    // write16sm : offset en mots (0..7) ; seul offset 0 sélectionne le registre
                     let offset = ((addr - 0xC04000) >> 1) as u8;
                     asic.write(offset, data);
                     true

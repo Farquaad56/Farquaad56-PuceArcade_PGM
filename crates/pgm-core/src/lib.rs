@@ -6,6 +6,7 @@ pub mod debug;
 pub mod events;
 pub mod host68k;
 pub mod machine;
+pub mod machine_cfg;
 pub mod sched;
 pub mod state;
 
