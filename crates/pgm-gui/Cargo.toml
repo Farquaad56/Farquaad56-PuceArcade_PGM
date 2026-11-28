@@ -7,6 +7,10 @@ license-file.workspace = true
 [lib]
 path = "src/lib.rs"
 
+[[bin]]
+name = "pgm-gui"
+path = "src/main.rs"
+
 [dependencies]
 pgm-common = { path = "../pgm-common" }
 pgm-cart = { path = "../pgm-cart" }
@@ -17,3 +21,7 @@ puce-m68k = { workspace = true }
 puce-z80 = { workspace = true }
 puce-jamma = { workspace = true }
 puce-jamma-gui = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3.25"
+zip = { version = "9.4.2", default-features = false, features = ["deflate"] }
