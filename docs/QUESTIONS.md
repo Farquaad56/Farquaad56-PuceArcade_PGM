@@ -20,6 +20,6 @@
 
 ## T407 — savestates : structures sans derive serde (2026-11-28)
 Les structures suivantes n'ont pas `#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]` et bloquent l'implémentation des savestates. Règle AGENTS.md : ne pas modifier un autre crate pour ajouter ces derives — à trancher par le concepteur.
-- [BLOQUANT] `PgmBus<V,C>` (crates/pgm-bus/src/map68k.rs:48) — contient ram, palette, inputs, prot, rtc, sound ; nécessaire pour sérialiser l'état du bus 68000.
-- [BLOQUANT] `SoundBoard<C>` (crates/pgm-bus/src/sound.rs:17) — contient ram, latch, time, halted, nmi_pulse, reset_ticks ; nécessaire pour sérialiser la carte son Z80.
-- [BLOQUANT] `ClockedIcs2115` (crates/pgm-ics2115/src/clocked.rs:9) — contient chip, time, base, n, divisor, due, per, samples ; nécessaire pour sérialiser l'état audio ICS2115.
+- [RÉSOLU, Claude 2026-11-28] dérivations ajoutées (voir STATE.md) — `PgmBus<V,C>` (crates/pgm-bus/src/map68k.rs:48) — contient ram, palette, inputs, prot, rtc, sound ; nécessaire pour sérialiser l'état du bus 68000.
+- [RÉSOLU] `SoundBoard<C>` (crates/pgm-bus/src/sound.rs:17) — contient ram, latch, time, halted, nmi_pulse, reset_ticks ; nécessaire pour sérialiser la carte son Z80.
+- [RÉSOLU] `ClockedIcs2115` (crates/pgm-ics2115/src/clocked.rs:9) — contient chip, time, base, n, divisor, due, per, samples ; nécessaire pour sérialiser l'état audio ICS2115.

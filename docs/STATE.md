@@ -1,9 +1,14 @@
 # STATE — journal de passation (garder < 150 lignes)
 
 ## Phase courante
-P4 Intégration. Prochaine carte : T407 (savestates) — **bloquée** : PgmBus, SoundBoard et ClockedIcs2115 n'ont pas `#[cfg_attr(feature = "serde", derive(...))]` ; à trancher par le concepteur (voir docs/QUESTIONS.md).
+P4 Intégration. Prochaine carte : T407 (savestates) — débloquée.
 
 ## Fait
+- T407 débloquée (Claude, 2026-11-28) : dérivations serde ajoutées (décision du concepteur, l'agent avait raison de s'arrêter) —
+  pgm-ics2115 : Osc, Vol, Flags, Voice, Timer, ClockedIcs2115 (+ `Ics2115::relink(rom)` / `ClockedIcs2115::relink(rom)` : ROM et tables non sauvegardées,
+  reconstruites) ; pgm-bus : MapKind, PgmInputs, PgmBus (`rom` en serde(skip) : la remettre depuis le jeu au chargement), SoundBoard (`last_pins` en
+  serde(skip) : sauvegardé via port_state()/set_port_state()) ; pgm-core/Cargo.toml active la feature serde de pgm-gfx, pgm-ics2115, pgm-prot,
+  pgm-bus (sans elle, le derive déjà présent sur Ics2115 n'avait jamais été compilé). Video : relink(roms) existait déjà. GATE OK.
 - T406 (2026-11-28) pgm-core : DoDonPachi Dai-Ou-Jou Black Label golden + déterminisme — tests/ddpdojblk.rs avec ddpdojblk_golden_comparison (3000 trames, 4 points golden à 120/600/1500/3000, ROT270 via diff_frame_rot, seuil 2 %) incluant vérification NVRAM « needed to boot » bus.ram[0x1C00]==0x3698, et ddpdojblk_determinism (deux machines neuves, 600 trames, CRC32 framebuffer identique). Golden MAME générés via tools/mame_golden.ps1. metrics/games.json mis à jour avec ddpdojblk=true. Gate verte.
 - T405 (2026-11-28) pgm-core : DoDonPachi III golden + déterminisme — tests/ddp3.rs avec ddp3_golden_comparison (3000 trames, 4 points golden à 120/600/1500/3000, ROT270 via diff_frame_rot, seuil 2 %) incluant vérification NVRAM par défaut bus.ram[0x1C00]==0x0001 (Q-NVRAM), et ddp3_determinism (deux machines neuves, 600 trames, CRC32 framebuffer identique). Golden MAME générés via tools/mame_golden.ps1. metrics/games.json mis à jour avec ddp3=true. Gate verte.
 - T404 (2026-11-28) pgm-core : Espgaluda golden + déterminisme — tests/espgal.rs avec espgal_golden_comparison (3000 trames, 4 points golden à 120/600/1500/3000, ROT270 via diff_frame_rot, seuil 2 %) et espgal_determinism (deux machines neuves, 600 trames, CRC32 framebuffer identique). tests/common/mod.rs adapté du CPS1 (write_png 448×224, update_game_metrics). Golden MAME générés via tools/mame_golden.ps1 (fichiers non versionnés dans tests-data/golden/espgal/). metrics/games.json créé avec espgal=true. Gate verte.

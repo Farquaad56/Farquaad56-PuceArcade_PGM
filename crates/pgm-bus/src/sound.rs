@@ -13,8 +13,14 @@ pub trait SoundChip {
     fn advance_to(&mut self, ics_time: u64);
 }
 
+#[cfg(feature = "serde")]
+fn default_pins() -> Pins {
+    Pins(0)
+}
+
 /// Z80 SoundBoard with memory map, ports, latches, and pin server.
 #[derive(Clone, Debug)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct SoundBoard<C: SoundChip> {
     pub ram: Vec<u8>,
     pub latch: [u8; 3],
@@ -24,6 +30,8 @@ pub struct SoundBoard<C: SoundChip> {
     pub nmi_pulse: bool,
     pub reset_ticks: u8,
     /// Pin-server state (last pins, read data, write done).
+    /// Sauvegardé à part via `port_state()` (Pins n'est pas sérialisable).
+    #[cfg_attr(feature = "serde", serde(skip, default = "default_pins"))]
     last_pins: Pins,
     read_data: Option<u8>,
     write_done: bool,

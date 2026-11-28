@@ -17,6 +17,7 @@ pub trait VideoPort {
 
 /// ROM mapping kind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum MapKind {
     Cave,
     Pgm,
@@ -24,6 +25,7 @@ pub enum MapKind {
 
 /// Input state for the 4-player cabinet.
 #[derive(Clone, Copy, Debug)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct PgmInputs {
     pub p1p2: u16,
     pub p3p4: u16,
@@ -46,8 +48,11 @@ impl Default for PgmInputs {
 
 /// 68000 bus for PGM boards.
 #[derive(Clone, Debug)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct PgmBus<V: VideoPort, C: SoundChip> {
     pub map: MapKind,
+    /// ROM 68000 : non sauvegardée (rechargée depuis le jeu, T407).
+    #[cfg_attr(feature = "serde", serde(skip))]
     pub rom: Vec<u8>,
     /// Main RAM (128 Kio = 0x20000 words). Mirrored at 0x800000-0x8FFFFF.
     pub ram: Vec<u16>,

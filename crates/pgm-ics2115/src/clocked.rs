@@ -7,6 +7,7 @@ use std::sync::Arc;
 
 /// Wrapper qui gère le temps en horloges ICS et la génération d'échantillons.
 #[derive(Clone, Debug)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct ClockedIcs2115 {
     pub chip: Ics2115,
     /// Temps courant en horloges ICS
@@ -26,6 +27,11 @@ pub struct ClockedIcs2115 {
 }
 
 impl ClockedIcs2115 {
+    /// Après un chargement d'état : ROM d'échantillons et tables de la puce.
+    pub fn relink(&mut self, rom: std::sync::Arc<Vec<u8>>) {
+        self.chip.relink(rom);
+    }
+
     /// Créer un adaptateur cadencé avec la ROM d'échantillons.
     pub fn new(rom: Arc<Vec<u8>>) -> Self {
         let mut clocked = ClockedIcs2115 {

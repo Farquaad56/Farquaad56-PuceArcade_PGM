@@ -71,6 +71,7 @@ impl Default for Tables {
 
 /// Oscillator state for one voice
 #[derive(Clone, Debug)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Osc {
     pub left: i32,
     pub acc: u32,
@@ -83,6 +84,7 @@ pub struct Osc {
 
 /// Volume envelope state for one voice
 #[derive(Clone, Debug)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Vol {
     pub left: i32,
     pub add: u32,
@@ -97,6 +99,7 @@ pub struct Vol {
 
 /// Bitfield flags (osc_conf or vol_ctrl)
 #[derive(Clone, Debug)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Flags(pub u8);
 
 impl Flags {
@@ -127,6 +130,7 @@ impl Flags {
 
 /// One voice channel (32 total on ICS2115)
 #[derive(Clone, Debug)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Voice {
     pub osc: Osc,
     pub vol: Vol,
@@ -139,6 +143,7 @@ pub struct Voice {
 
 /// Timer state (2 timers)
 #[derive(Clone, Copy, Debug)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Timer {
     pub scale: u8,
     pub preset: u8,
@@ -278,6 +283,12 @@ impl Ics2115 {
     }
 
     /// Access to tables for testing
+    /// Après un chargement d'état : ROM d'échantillons et tables (non sauvegardées).
+    pub fn relink(&mut self, rom: Arc<Vec<u8>>) {
+        self.rom = rom;
+        self.tables = Tables::new();
+    }
+
     pub fn tables(&self) -> &Tables {
         &self.tables
     }
