@@ -4,6 +4,7 @@
 P5 GUI (frontal JAMMA). Prochaine carte : T506.
 
 ## Fait
+- T600 (2026-11-28) pgm-bus : carte mémoire PGM standard — map68k_pgm.rs avec 4 tests (rom_end default, drgw2 rom_end+nop_range, killbld shared_ram, shared_ram avant ROM). Implémentation dans map68k.rs : champs rom_end/nop_range/shared_ram sur PgmBus, méthode configure(), décodage nop_range et shared_ram AVANT ROM dans read16/write16. Piège corrigé : video_port.rs construisait PgmBus directement (struct literal) — ajouter les 3 nouveaux champs ; clippy unused_mut sur test rom_end default. Gate verte.
 - T505 (2026-11-28) pgm-gui : tests d'intégration par le contrat JAMMA — contract.rs avec 3 tests : ten_frames_cadence (jeu synthétique, vérification cadence audio 559/558 échantillons/trame sur 10 trames + 1118 sur les 2 premières), savestate_through_the_contract (save à trame 300, 100 trames, reload, 100 trames -> même CRC32 framebuffer), real_games_match_the_machine #[ignore] (espgal et ddp3 : 600 trames via PgmDriver::load vs Machine directement -> même CRC32 framebuffer et mêmes échantillons audio). Piège corrigé : pgm_core::testutil non accessible depuis autre crate — recopié construction jeu synthétique dans le test ; Machine::take_audio() ne prend pas d'argument (retourne Vec<f32>), contrairement à JammaBoard::take_audio(&mut out) qui remplit un buffer. Gate verte.
 
 ## Fait

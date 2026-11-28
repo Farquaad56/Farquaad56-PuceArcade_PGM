@@ -483,14 +483,14 @@
   },
   {
     "id": "T600",
-    "title": "T600 pgm-bus : carte m\u00e9moire PGM standard (BIOS + banque de jeu, fin de ROM par machine, RAM partag\u00e9e de protection)",
+    "title": "T600 pgm-bus : carte mémoire PGM standard (BIOS + banque de jeu, fin de ROM par machine, RAM partagée de protection)",
     "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
     "deps": [
       "T505"
     ],
     "file": "tasks/T600.md",
     "assignee": "rust-dev",
-    "status": "todo"
+    "status": "done"
   },
   {
     "id": "T601",
