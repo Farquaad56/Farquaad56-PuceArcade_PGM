@@ -6,6 +6,7 @@ pub mod events;
 pub mod host68k;
 pub mod machine;
 pub mod sched;
+pub mod state;
 
 // Public API constants
 pub const FRAME_HZ: f64 = pgm_common::FRAME_HZ;

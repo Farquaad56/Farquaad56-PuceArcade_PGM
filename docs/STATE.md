@@ -4,6 +4,7 @@
 P4 Intégration. Prochaine carte : T407 (savestates) — débloquée.
 
 ## Fait
+- T407 (2026-11-28) pgm-core : savestates — state.rs avec save_state()/load_state() sérialisant tout l'état machine sauf ROMs. Format binaire PGM\0 v1 avec validation complète avant application (autre jeu, version, données tronquées/en trop -> Err). Sérialise : nom du jeu, état M68K (d/a/usp/ssp/sr/pc/prefetch), Z80 à frontière d'instruction, sound port state, PgmBus (ram/palette/inputs/prot/rtc/sound), Video (relink après chargement), ClockedIcs2115 (relink + tables reconstruites), timing machine, framebuffer. Tests unitaires : save/load/save identique, reprise déterministe (IRQ compteur trames), load dans machine neuve, refus autre jeu/tronqué/en trop. Tests intégration #[ignore] espgal/ddp3 : save à trame 1000, 300 trames -> état A ; load + 300 trames -> état B ; A==B (fb CRC32, audio identique, état final). Piège corrigé : M68K CPU utilise load_state(&CpuState) pas state_mut() ; PgmBus ne implémente pas Bus directement — utiliser split() comme dans sched.rs. Gate verte.
 - T407 débloquée (Claude, 2026-11-28) : dérivations serde ajoutées (décision du concepteur, l'agent avait raison de s'arrêter) —
   pgm-ics2115 : Osc, Vol, Flags, Voice, Timer, ClockedIcs2115 (+ `Ics2115::relink(rom)` / `ClockedIcs2115::relink(rom)` : ROM et tables non sauvegardées,
   reconstruites) ; pgm-bus : MapKind, PgmInputs, PgmBus (`rom` en serde(skip) : la remettre depuis le jeu au chargement), SoundBoard (`last_pins` en
