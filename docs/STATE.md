@@ -1,9 +1,10 @@
 # STATE — journal de passation (garder < 150 lignes)
 
 ## Phase courante
-P1 ROMs, déchiffrement, bus. Prochaine carte : T402.
+P4 Intégration. Prochaine carte : T405 (ddp3).
 
 ## Fait
+- T404 (2026-11-28) pgm-core : Espgaluda golden + déterminisme — tests/espgal.rs avec espgal_golden_comparison (3000 trames, 4 points golden à 120/600/1500/3000, ROT270 via diff_frame_rot, seuil 2 %) et espgal_determinism (deux machines neuves, 600 trames, CRC32 framebuffer identique). tests/common/mod.rs adapté du CPS1 (write_png 448×224, update_game_metrics). Golden MAME générés via tools/mame_golden.ps1 (fichiers non versionnés dans tests-data/golden/espgal/). metrics/games.json créé avec espgal=true. Gate verte.
 - T403 (2026-11-28) pgm-core : API publique — boucle, entrées, audio 33 075 Hz par trame. audio.rs avec mix_audio() et take_audio() ; intégration dans run_frame (sched.rs). Mélanges ICS2115 → mono f32 [-1,1] à 33 075 Hz (TICKS_PER_AUDIO_SAMPLE=3 200 000 ticks) ; échantillons post-frame conservés pour trame suivante. lib.rs : constantes FRAME_HZ/AUDIO_HZ + ré-exports Machine/Config/Game/RtcDate/load_game/Framebuffer/PgmInputs. Tests : comptage (559/trame, 1118 sur 2), silence à zéro, mix unitaire (4 échantillons avec valeurs exactes), clamp (40000+40000 → 1.0). Piège corrigé : clippy identity_op sur (-200 + 0) — utiliser -200f32 directement ; imports pgm_cart doivent pointer vers sous-modules (config::Config, game::Game). Gate verte.
 - T401 débloquée (Claude, 2026-11-28) — host68k.rs (split, Bus, on_tick : +5292 ticks, rattrapage son, events, fin de trame absolue), sched.rs
   (run_frame, finish_instruction), events.rs vide (T402). Les tests exigés par la carte passaient (NOP, dérive, latch_68k_to_z80, déterminisme) ;
