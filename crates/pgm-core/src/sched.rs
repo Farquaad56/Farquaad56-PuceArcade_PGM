@@ -2,7 +2,7 @@
 //! spec: docs/ARCHITECTURE.md §Ordonnanceur
 
 use crate::host68k::Host68k;
-use pgm_common::clock::TICKS_PER_FRAME;
+use pgm_common::clock::{Tick, TICKS_PER_FRAME};
 use puce_m68k::cpu::Cpu as Cpu68k;
 
 impl super::machine::Machine {
@@ -21,6 +21,10 @@ impl super::machine::Machine {
             }
         }
         self.finish_instruction();
+
+        // Mix audio for this frame (until = end of frame boundary)
+        let until: Tick = self.frame_start + TICKS_PER_FRAME;
+        self.mix_audio(until);
     }
 
     /// Termine l'instruction en cours (avant un savestate ou un instantané de débogueur).
