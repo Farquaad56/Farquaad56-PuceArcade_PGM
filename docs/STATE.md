@@ -4,6 +4,7 @@
 P5 GUI (frontal JAMMA). Prochaine carte : T502.
 
 ## Fait
+- T503 (2026-11-28) pgm-core : primitives de débogage — debug.rs avec step_instruction() (exécute exactement une instruction 68000, le reste suit par catch-up), peek68k(addr) (lecture octet sans effet de bord sur ROM/RAM/videoram/palette/registres/fenêtre Z80 ; E/S et zones non mappées -> 0xFF), peek_z80(addr) (lecture RAM Z80). Tests : step avance d'une instruction (PC visible en avance due à prélecture de deux mots), peek ROM vectors, peek RAM avec miroir, peek unmapped -> 0xFF, peek Z80 et fenêtre C10000, peeks sans effet de bord (save_state identique avant/après). Pièges corrigés : méthode regs_read() du trait VideoPort prend &mut self — utiliser champ videoregs directement ; bus.ram est Vec<u16> pas Vec<u8> — écrire un mot complet pour tester les deux octets ; clippy unnecessary_cast sur `as usize` après opérations bitwise (a est déjà usize). Gate verte.
 - Son absent (Claude, 2026-11-28, signalé après T502) : `Ics2115::read_sample` n'appliquait pas le masque 24 bits de MAME
   (`(saddr << 20) & 0xFFFFFF`, l.486) — erreur de la carte T300 et de la spec 03. espgal écrit saddr = 0x45 : lecture en 0x4557018 (hors ROM, 0)
   au lieu de 0x557018. Corrigé + test. Aussi : read(0) teste `irq_enabled != 0` comme MAME. Vérifié contre MAME 0.287 (`-wavwrite`, 31 s
