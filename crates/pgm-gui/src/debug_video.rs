@@ -94,6 +94,11 @@ pub fn registers(m: &Machine) -> Vec<(String, Vec<(String, String)>)> {
             ("hold".into(), hex4(asic.hold)),
             ("region".into(), asic.region.to_string()),
         ],
+        pgm_prot::Protection::Killbld(k) => vec![
+            ("cmd".into(), format!("0x{:X}", k.igs025.kb_cmd)),
+            ("hold".into(), hex4(k.igs025.kb_prot_hold)),
+            ("igs022_sp".into(), k.igs022.stack_ptr.to_string()),
+        ],
         pgm_prot::Protection::Drgw2(chip) => vec![
             ("cmd".into(), format!("0x{:X}", chip.kb_cmd)),
             ("hold".into(), hex4(chip.kb_prot_hold)),

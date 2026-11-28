@@ -159,7 +159,7 @@ pub fn drgw2_region(init: &str) -> Option<u32> {
 pub fn drgw2_igs025(init: &str) -> Option<Igs025> {
     let region = drgw2_region(init)?;
     let mut chip = Igs025::new();
-    chip.kb_source_data = Some(&DRGW2_SOURCE_DATA);
+    chip.kb_source_data = Some(&DRGW2_SOURCE_DATA[..]);
     chip.kb_region = region;
     chip.kb_game_id = region | (region << 8) | (region << 16) | (region << 24);
     Some(chip)

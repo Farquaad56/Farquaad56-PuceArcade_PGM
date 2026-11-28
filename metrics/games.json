@@ -1,13 +1,15 @@
 {
-  "pass": 7,
+  "pass": 9,
   "fail": 0,
-  "total": 7,
+  "total": 9,
   "games": {
     "ddp3": true,
     "ddpdojblk": true,
     "drgw2": true,
+    "drgw3": true,
     "espgal": true,
     "ket": true,
+    "killbld": true,
     "orlegend": true,
     "pgm": true
   }

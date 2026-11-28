@@ -87,6 +87,7 @@ impl Machine {
 
         // Configurer la carte mémoire selon le type de machine
         bus.configure(cfg.rom_end, cfg.nop_range, cfg.shared_ram);
+        bus.prot_rom = game.regions.igs022.clone().unwrap_or_default();
 
         // Charger la NVRAM UNE fois à la construction (pas au reset)
         if let Some(sram) = &game.regions.sram {
@@ -134,8 +135,8 @@ impl Machine {
         // Video
         self.bus.video.reset();
 
-        // Protection chip
-        self.bus.prot.reset();
+        // Protection chip (IGS022 : remplissage de la RAM partagée + DMA automatique)
+        self.bus.reset_prot();
 
         // RTC (préserve la date)
         self.bus.rtc.reset();

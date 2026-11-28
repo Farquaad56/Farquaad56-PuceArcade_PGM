@@ -48,6 +48,7 @@ mod tests {
             rom_end: 0x3FFFFF,
             nop_range: None,
             shared_ram: None,
+            prot_rom: Vec::new(),
             ram: vec![0; 0x20000],
             palette: vec![0; 0x900],
             video,

@@ -3,8 +3,10 @@
 
 pub mod asic3;
 pub mod cave;
+pub mod igs022;
 pub mod igs025;
 pub mod igs025_drgw2;
+pub mod killbld;
 
 /// Protection chip abstraction. The bus queries the protection BEFORE the base card
 /// for address ranges it declares.
@@ -16,6 +18,8 @@ pub enum Protection {
     Asic3(asic3::Asic3),
     /// Dragon World II : IGS025 en 0xD80000-0xD80003 (IGS012 non émulé, comme MAME).
     Drgw2(igs025::Igs025),
+    /// The Killing Blade / Dragon World 3 : IGS025 + IGS022 (RAM partagée du bus).
+    Killbld(killbld::Killbld),
 }
 
 impl Protection {
@@ -42,6 +46,8 @@ impl Protection {
             _ => {
                 if let Some(chip) = igs025_drgw2::drgw2_igs025(init) {
                     Protection::Drgw2(chip)
+                } else if let Some(k) = killbld::Killbld::for_init(init, input) {
+                    Protection::Killbld(k)
                 } else {
                     Protection::None
                 }
@@ -54,6 +60,7 @@ impl Protection {
     pub fn read(&mut self, addr: u32) -> Option<u16> {
         match self {
             Protection::None => None,
+            Protection::Killbld(k) => k.read(addr),
             Protection::CaveSim(sim) => {
                 let base = sim.base;
                 if addr >= base && addr <= base + 5 {
@@ -86,9 +93,23 @@ impl Protection {
     /// Write to the protection chip at the given address.
     /// Returns true if the address is within the protection's range, false otherwise.
     /// uds/lds are ignored (MAME uses 16sm handlers).
-    pub fn write(&mut self, addr: u32, data: u16, _uds: bool, _lds: bool) -> bool {
+    pub fn write(&mut self, addr: u32, data: u16, uds: bool, lds: bool) -> bool {
+        self.write_ext(addr, data, uds, lds, &mut [], &[])
+    }
+
+    /// Écriture avec la RAM partagée du bus et la ROM de protection (igs022) ; seule Killbld s'en sert.
+    pub fn write_ext(
+        &mut self,
+        addr: u32,
+        data: u16,
+        _uds: bool,
+        _lds: bool,
+        shared: &mut [u16],
+        rom: &[u8],
+    ) -> bool {
         match self {
             Protection::None => false,
+            Protection::Killbld(k) => k.write(addr, data, shared, rom),
             Protection::CaveSim(sim) => {
                 let base = sim.base;
                 if addr >= base && addr <= base + 5 {
@@ -123,11 +144,28 @@ impl Protection {
 
     /// Reset the protection chip state.
     pub fn reset(&mut self) {
+        self.reset_ext(&mut [], &[]);
+    }
+
+    /// Reset avec la RAM partagée et la ROM de protection (IGS022 : remplissage 0xA55A + DMA automatique).
+    pub fn reset_ext(&mut self, shared: &mut [u16], rom: &[u8]) {
         match self {
             Protection::None => {}
+            Protection::Killbld(k) => k.reset(shared, rom),
             Protection::CaveSim(sim) => sim.reset(),
             Protection::Asic3(asic) => asic.reset(),
             Protection::Drgw2(chip) => chip.reset(),
+        }
+    }
+
+    /// Rétablit les références vers les tables statiques (non sauvegardées) après un savestate.
+    pub fn relink(&mut self) {
+        match self {
+            Protection::Drgw2(chip) => {
+                chip.kb_source_data = Some(&igs025_drgw2::DRGW2_SOURCE_DATA[..])
+            }
+            Protection::Killbld(k) => k.relink(),
+            _ => {}
         }
     }
 }

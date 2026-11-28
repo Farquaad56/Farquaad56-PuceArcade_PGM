@@ -60,6 +60,9 @@ pub struct PgmBus<V: VideoPort, C: SoundChip> {
     pub nop_range: Option<(u32, u32)>,
     /// Shared protection RAM (base address, word count); killbld/drgw3: 0x300000, 0x2000 words.
     pub shared_ram: Option<(u32, Vec<u16>)>,
+    /// ROM de la protection (région igs022) : non sauvegardée, fournie par la machine.
+    #[cfg_attr(feature = "serde", serde(skip))]
+    pub prot_rom: Vec<u8>,
     /// Main RAM (128 Kio = 0x20000 words). Mirrored at 0x800000-0x8FFFFF.
     pub ram: Vec<u16>,
     /// Palette RAM (0x900 words).
@@ -94,6 +97,7 @@ impl<V: VideoPort, C: SoundChip> PgmBus<V, C> {
             rom_end: 0x3FFFFF,
             nop_range: None,
             shared_ram: None,
+            prot_rom: Vec::new(),
             ram,
             palette,
             video,
@@ -120,6 +124,15 @@ impl<V: VideoPort, C: SoundChip> PgmBus<V, C> {
         } else {
             self.shared_ram = None;
         }
+    }
+
+    /// Reset de la protection (IGS022 : remplit la RAM partagée et lance le DMA automatique).
+    pub fn reset_prot(&mut self) {
+        let shared: &mut [u16] = match self.shared_ram {
+            Some((_, ref mut ram)) => &mut ram[..],
+            None => &mut [],
+        };
+        self.prot.reset_ext(shared, &self.prot_rom);
     }
 
     /// Load NVRAM from a byte slice (little-endian word pairs).
@@ -225,8 +238,15 @@ impl<V: VideoPort, C: SoundChip> PgmBus<V, C> {
     pub fn write16(&mut self, addr: u32, data: u16, uds: bool, lds: bool) {
         let addr = addr & 0xFF_FFFF;
 
-        // (1) Protection chip first
-        if self.prot.write(addr, data, uds, lds) {
+        // (1) Protection chip first (avec la RAM partagée et la ROM igs022 pour l'IGS022)
+        let shared: &mut [u16] = match self.shared_ram {
+            Some((_, ref mut ram)) => &mut ram[..],
+            None => &mut [],
+        };
+        if self
+            .prot
+            .write_ext(addr, data, uds, lds, shared, &self.prot_rom)
+        {
             return;
         }
 

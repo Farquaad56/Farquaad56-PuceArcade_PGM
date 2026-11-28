@@ -39,6 +39,12 @@ pub fn machine_config(info: &GameInfo) -> Option<MachineConfig> {
             nop_range: Some((0xD00000, 0xD00FFF)),
             shared_ram: None,
         }),
+        "pgm_022_025_killbld" | "pgm_022_025_dw3" => Some(MachineConfig {
+            map_kind: MapKind::Pgm,
+            rom_end: 0x2FFFFF,
+            nop_range: None,
+            shared_ram: Some((0x300000, 0x2000)),
+        }),
         // Other machines added by subsequent tasks (T602+)
         _ => None,
     }
@@ -83,5 +89,14 @@ mod tests {
         assert_eq!(cfg.map_kind, MapKind::Pgm);
         assert_eq!(cfg.rom_end, 0x1FFFFF);
         assert_eq!(cfg.nop_range, Some((0xD00000, 0xD00FFF)));
+    }
+
+    #[test]
+    fn killbld_dw3_config() {
+        for g in ["killbld", "drgw3", "dwex"] {
+            let cfg = machine_config(find_game(g).unwrap()).unwrap();
+            assert_eq!(cfg.rom_end, 0x2FFFFF, "{g}");
+            assert_eq!(cfg.shared_ram, Some((0x300000, 0x2000)), "{g}");
+        }
     }
 }

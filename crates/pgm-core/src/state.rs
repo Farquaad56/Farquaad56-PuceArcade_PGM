@@ -82,6 +82,7 @@ impl Machine {
         put(&mut buf, &self.bus.palette[..]);
         put(&mut buf, &self.bus.inputs);
         put(&mut buf, &self.bus.prot);
+        put(&mut buf, &self.bus.shared_ram);
         put(&mut buf, &self.bus.rtc);
 
         // Sound board internal state (rom skipped)
@@ -165,6 +166,7 @@ impl Machine {
         let palette_data: Vec<u16> = get(&mut rd)?;
         let inputs = get(&mut rd)?;
         let prot = get(&mut rd)?;
+        let shared_ram: Option<(u32, Vec<u16>)> = get(&mut rd)?;
         let rtc = get(&mut rd)?;
         let snd_ram: Vec<u8> = get(&mut rd)?;
         let (latch, snd_time, halted, nmi_pulse, reset_ticks) = get(&mut rd)?;
@@ -199,6 +201,8 @@ impl Machine {
         fill(&mut self.bus.palette, palette_data)?;
         self.bus.inputs = inputs;
         self.bus.prot = prot;
+        self.bus.prot.relink();
+        self.bus.shared_ram = shared_ram;
         self.bus.rtc = rtc;
 
         fill(&mut self.bus.sound.ram, snd_ram)?;
