@@ -3,6 +3,7 @@
 
 pub mod asic3;
 pub mod cave;
+pub mod igs025;
 
 /// Protection chip abstraction. The bus queries the protection BEFORE the base card
 /// for address ranges it declares.
@@ -12,6 +13,7 @@ pub enum Protection {
     None,
     CaveSim(cave::CaveSim),
     Asic3(asic3::Asic3),
+    Igs025(igs025::Igs025),
 }
 
 impl Protection {
@@ -35,6 +37,7 @@ impl Protection {
                 };
                 Protection::Asic3(asic3::Asic3::new(region))
             }
+            "init_killbld" | "init_drgw2" | "init_dw3" => Protection::Igs025(igs025::Igs025::new()),
             _ => Protection::None,
         }
     }
@@ -57,6 +60,15 @@ impl Protection {
                 // ASIC3 uses read16smo: same value regardless of offset within range
                 if (0xC04000..=0xC0400F).contains(&addr) {
                     Some(asic.read())
+                } else {
+                    None
+                }
+            }
+            Protection::Igs025(chip) => {
+                // IGS025 uses read16smo at 0x800000-0x80000F (killbld protection range)
+                if (0x800000..=0x80000F).contains(&addr) {
+                    let offset = ((addr - 0x800000) >> 1) as u8;
+                    Some(chip.killbld_igs025_prot_r(offset))
                 } else {
                     None
                 }
@@ -90,6 +102,15 @@ impl Protection {
                     false
                 }
             }
+            Protection::Igs025(chip) => {
+                if (0x800000..=0x80000F).contains(&addr) {
+                    let offset = ((addr - 0x800000) >> 1) as u8;
+                    chip.killbld_igs025_prot_w(offset, data);
+                    true
+                } else {
+                    false
+                }
+            }
         }
     }
 
@@ -99,6 +120,7 @@ impl Protection {
             Protection::None => {}
             Protection::CaveSim(sim) => sim.reset(),
             Protection::Asic3(asic) => asic.reset(),
+            Protection::Igs025(chip) => chip.reset(),
         }
     }
 }
