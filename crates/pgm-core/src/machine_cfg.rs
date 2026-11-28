@@ -27,7 +27,7 @@ pub fn machine_config(info: &GameInfo) -> Option<MachineConfig> {
             nop_range: None,
             shared_ram: None,
         }),
-        "pgm" => Some(MachineConfig {
+        "pgm" | "pgm_asic3" => Some(MachineConfig {
             map_kind: MapKind::Pgm,
             rom_end: 0x3FFFFF,
             nop_range: None,
@@ -62,9 +62,11 @@ mod tests {
     }
 
     #[test]
-    fn machine_config_orlegend_not_yet() {
+    fn machine_config_orlegend() {
         let info = find_game("orlegend").unwrap();
-        // orlegend uses ASIC3, not supported until T604
-        assert!(machine_config(info).is_none());
+        // orlegend uses ASIC3, now supported via pgm_asic3 config (T604)
+        let cfg = machine_config(info).expect("orlegend should be supported");
+        assert_eq!(cfg.map_kind, MapKind::Pgm);
+        assert_eq!(cfg.rom_end, 0x3FFFFF);
     }
 }

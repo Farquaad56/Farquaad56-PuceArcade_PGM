@@ -59,8 +59,8 @@ impl Machine {
             &game.regions.sprmask,
         ));
 
-        // Protection chip
-        let prot = Protection::for_init(info.init);
+        // Protection chip (détectée par init + input pour la région ASIC3)
+        let prot = Protection::for_game(info.init, info.input);
 
         // RTC V3021
         let rtc_chip = V3021::new(rtc.year, rtc.month, rtc.day, rtc.hour, rtc.min, rtc.sec);
@@ -280,18 +280,24 @@ mod tests {
     }
 
     #[test]
-    fn machine_new_unknown_machine_error() {
-        // Construire un jeu avec une machine inconnue
+    fn machine_new_orlegend_ok() {
+        // Programme : RTS (retour) en 0x400
         let info = find_game("orlegend").unwrap();
-        assert_ne!(info.machine, "pgm_arm_type1_cave");
-        assert_ne!(info.machine, "pgm");
+        assert_eq!(info.machine, "pgm_asic3");
 
         let mut rom_data = vec![0u8; 0x600000];
-        // Vecteurs
+        // Vecteurs : SSP en 0x000000, PC en 0x000004 (programme à 0x400)
+        rom_data[0] = 0x00;
+        rom_data[1] = 0x82;
+        rom_data[2] = 0x00;
+        rom_data[3] = 0x00;
         rom_data[4] = 0x00;
         rom_data[5] = 0x00;
         rom_data[6] = 0x04;
         rom_data[7] = 0x00;
+        // Programme : RTS en 0x400
+        rom_data[0x400] = 0x60;
+        rom_data[0x401] = 0xFE;
 
         let regions = Regions {
             maincpu: rom_data,
@@ -310,8 +316,17 @@ mod tests {
             regions,
             dsw: 0xFF,
         };
-        let result = Machine::new(game, RtcDate::default());
-        assert!(result.is_err());
+        let m = Machine::new(game, RtcDate::default()).unwrap();
+
+        // Protection doit être Asic3 (détectée par init_orlegend + input orlegend)
+        match &m.bus.prot {
+            Protection::Asic3(_) => {}
+            _ => panic!("expected Asic3 protection for orlegend"),
+        }
+
+        assert_eq!(m.cpu.state().pc, 0);
+        assert!(m.bus.sound.halted);
+        assert_eq!(m.frame_count(), 0);
     }
 
     #[test]
