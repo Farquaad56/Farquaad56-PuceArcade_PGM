@@ -33,7 +33,7 @@ fn player_byte(p: &PlayerControls) -> u8 {
     byte
 }
 
-pub fn to_pgm_inputs(j: &JammaInputs, dsw: u16) -> pgm_common::PgmInputs {
+pub fn to_pgm_inputs(j: &JammaInputs, dsw: u16) -> pgm_bus::map68k::PgmInputs {
     let [p1, p2, p3, p4] = j.players;
 
     // P1P2 : joueur 1 (octet bas), joueur 2 (octet haut)
@@ -76,7 +76,7 @@ pub fn to_pgm_inputs(j: &JammaInputs, dsw: u16) -> pgm_common::PgmInputs {
         service &= !0x800;
     }
 
-    pgm_common::PgmInputs {
+    pgm_bus::map68k::PgmInputs {
         p1p2,
         p3p4,
         service,
