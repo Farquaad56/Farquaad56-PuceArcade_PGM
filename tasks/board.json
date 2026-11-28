@@ -472,14 +472,14 @@
   },
   {
     "id": "T505",
-    "title": "T505 pgm-gui : tests d'int\u00e9gration par le contrat JAMMA",
+    "title": "T505 pgm-gui : tests d'intégration par le contrat JAMMA",
     "phase": "P5 GUI (frontal JAMMA)",
     "deps": [
       "T504"
     ],
     "file": "tasks/T505.md",
     "assignee": "rust-dev",
-    "status": "todo"
+    "status": "done"
   },
   {
     "id": "T600",

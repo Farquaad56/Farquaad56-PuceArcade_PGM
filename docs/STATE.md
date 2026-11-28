@@ -1,7 +1,10 @@
 # STATE — journal de passation (garder < 150 lignes)
 
 ## Phase courante
-P5 GUI (frontal JAMMA). Prochaine carte : T502.
+P5 GUI (frontal JAMMA). Prochaine carte : T506.
+
+## Fait
+- T505 (2026-11-28) pgm-gui : tests d'intégration par le contrat JAMMA — contract.rs avec 3 tests : ten_frames_cadence (jeu synthétique, vérification cadence audio 559/558 échantillons/trame sur 10 trames + 1118 sur les 2 premières), savestate_through_the_contract (save à trame 300, 100 trames, reload, 100 trames -> même CRC32 framebuffer), real_games_match_the_machine #[ignore] (espgal et ddp3 : 600 trames via PgmDriver::load vs Machine directement -> même CRC32 framebuffer et mêmes échantillons audio). Piège corrigé : pgm_core::testutil non accessible depuis autre crate — recopié construction jeu synthétique dans le test ; Machine::take_audio() ne prend pas d'argument (retourne Vec<f32>), contrairement à JammaBoard::take_audio(&mut out) qui remplit un buffer. Gate verte.
 
 ## Fait
 - T503 (2026-11-28) pgm-core : primitives de débogage — debug.rs avec step_instruction() (exécute exactement une instruction 68000, le reste suit par catch-up), peek68k(addr) (lecture octet sans effet de bord sur ROM/RAM/videoram/palette/registres/fenêtre Z80 ; E/S et zones non mappées -> 0xFF), peek_z80(addr) (lecture RAM Z80). Tests : step avance d'une instruction (PC visible en avance due à prélecture de deux mots), peek ROM vectors, peek RAM avec miroir, peek unmapped -> 0xFF, peek Z80 et fenêtre C10000, peeks sans effet de bord (save_state identique avant/après). Pièges corrigés : méthode regs_read() du trait VideoPort prend &mut self — utiliser champ videoregs directement ; bus.ram est Vec<u16> pas Vec<u8> — écrire un mot complet pour tester les deux octets ; clippy unnecessary_cast sur `as usize` après opérations bitwise (a est déjà usize). Gate verte.
