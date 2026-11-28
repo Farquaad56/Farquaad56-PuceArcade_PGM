@@ -3,3 +3,17 @@ name = "pgm-gui"
 version.workspace = true
 edition.workspace = true
 license-file.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pgm-common = { path = "../pgm-common" }
+pgm-cart = { path = "../pgm-cart" }
+pgm-core = { path = "../pgm-core" }
+pgm-gfx = { path = "../pgm-gfx" }
+pgm-bus = { path = "../pgm-bus" }
+puce-m68k = { workspace = true }
+puce-z80 = { workspace = true }
+puce-jamma = { workspace = true }
+puce-jamma-gui = { workspace = true }
