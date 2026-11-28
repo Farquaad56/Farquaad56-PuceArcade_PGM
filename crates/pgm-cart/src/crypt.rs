@@ -12,6 +12,9 @@ pub enum Scheme {
     Py2k2,
     Ket,
     Espgal,
+    Drgw2,
+    Killbld,
+    Dw3,
 }
 
 /// Détermine le schéma de déchiffrement à partir du nom d'init.
@@ -20,6 +23,10 @@ pub fn scheme_for_init(init: &str) -> Option<Scheme> {
         "init_ddp3" => Some(Scheme::Py2k2),
         "init_ket" => Some(Scheme::Ket),
         "init_espgal" => Some(Scheme::Espgal),
+        "init_drgw2" | "init_dw2v100x" | "init_drgw2c" | "init_drgw2c101" | "init_drgw2j"
+        | "init_drgw2hk" => Some(Scheme::Drgw2),
+        "init_killbld" => Some(Scheme::Killbld),
+        "init_drgw3" => Some(Scheme::Dw3),
         _ => None,
     }
 }
@@ -139,10 +146,28 @@ fn crypt8_alt(i: usize) -> u16 {
     }
 }
 
-/// Déchiffre la région maincpu selon le schéma IGS027A.
+/// Déchiffre la région maincpu selon le schéma IGS027A ou IGS025.
 /// `maincpu` est la région vue 68000 (big-endian).
 /// Pour Py2k2, base = 0x100000 ; pour Ket/Espgal, base = 0.
 pub fn decrypt(maincpu: &mut [u8], scheme: Scheme) {
+    // Schémas IGS025 (Dragon World 2/3, Kill Bld).
+    match scheme {
+        Scheme::Drgw2 => {
+            crate::crypt_igs025::drgw2_decrypt(maincpu);
+            return;
+        }
+        Scheme::Killbld => {
+            crate::crypt_igs025::killbld_decrypt(maincpu);
+            return;
+        }
+        Scheme::Dw3 => {
+            crate::crypt_igs025::dw3_decrypt(maincpu);
+            return;
+        }
+        _ => {}
+    }
+
+    // Schémas IGS027A (Cave).
     let base = match scheme {
         Scheme::Py2k2 => 0x100000,
         _ => 0,
@@ -189,6 +214,7 @@ pub fn decrypt(maincpu: &mut [u8], scheme: Scheme) {
                 result ^= crypt7(i);
                 result ^= crypt8_alt(i);
             }
+            _ => unreachable!(),
         }
 
         // Appliquer la table XOR (octet haut).
@@ -196,6 +222,7 @@ pub fn decrypt(maincpu: &mut [u8], scheme: Scheme) {
             Scheme::Py2k2 => PY2K2_TAB,
             Scheme::Ket => KET_TAB,
             Scheme::Espgal => ESPGAL_TAB,
+            _ => unreachable!(),
         };
         result ^= (tab[i & 0xFF] as u16) << 8;
 

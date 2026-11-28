@@ -3,6 +3,7 @@
 
 pub mod config;
 pub mod crypt;
+pub mod crypt_igs025;
 pub mod error;
 pub mod game;
 pub mod regions;
