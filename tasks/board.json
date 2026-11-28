@@ -1,7 +1,7 @@
 [
   {
     "id": "T000",
-    "title": "T000 Workspace Cargo vérifié, 9 crates vides, gate, métriques",
+    "title": "T000 Workspace Cargo v\u00e9rifi\u00e9, 9 crates vides, gate, m\u00e9triques",
     "phase": "P0 Fondations",
     "deps": [],
     "file": "tasks/T000.md",
@@ -10,7 +10,7 @@
   },
   {
     "id": "T001",
-    "title": "T001 pgm-common : horloge (ticks 105,84 GHz), framebuffer 448×224, entrées PGM, CRC, COMBINE_DATA",
+    "title": "T001 pgm-common : horloge (ticks 105,84 GHz), framebuffer 448\u00d7224, entr\u00e9es PGM, CRC, COMBINE_DATA",
     "phase": "P0 Fondations",
     "deps": [
       "T000"
@@ -32,7 +32,7 @@
   },
   {
     "id": "T003",
-    "title": "T003 Dépendances CPU : puce-m68k et puce-z80 (git épinglé) et test de fumée",
+    "title": "T003 D\u00e9pendances CPU : puce-m68k et puce-z80 (git \u00e9pingl\u00e9) et test de fum\u00e9e",
     "phase": "P0 Fondations",
     "deps": [
       "T002"
@@ -54,8 +54,8 @@
   },
   {
     "id": "T100",
-    "title": "T100 pgm-cart : types de romsets, table générée (pgm.cpp) et sources de fichiers (zip, dossier, parent)",
-    "phase": "P1 ROMs, déchiffrement, bus",
+    "title": "T100 pgm-cart : types de romsets, table g\u00e9n\u00e9r\u00e9e (pgm.cpp) et sources de fichiers (zip, dossier, parent)",
+    "phase": "P1 ROMs, d\u00e9chiffrement, bus",
     "deps": [
       "T004"
     ],
@@ -65,8 +65,8 @@
   },
   {
     "id": "T101",
-    "title": "T101 pgm-cart : construction des régions, sélection du BIOS, chargement d'un jeu",
-    "phase": "P1 ROMs, déchiffrement, bus",
+    "title": "T101 pgm-cart : construction des r\u00e9gions, s\u00e9lection du BIOS, chargement d'un jeu",
+    "phase": "P1 ROMs, d\u00e9chiffrement, bus",
     "deps": [
       "T100"
     ],
@@ -76,8 +76,8 @@
   },
   {
     "id": "T102",
-    "title": "T102 pgm-cart : déchiffrement IGS027A (py2k2, ket, espgal) et tables générées",
-    "phase": "P1 ROMs, déchiffrement, bus",
+    "title": "T102 pgm-cart : d\u00e9chiffrement IGS027A (py2k2, ket, espgal) et tables g\u00e9n\u00e9r\u00e9es",
+    "phase": "P1 ROMs, d\u00e9chiffrement, bus",
     "deps": [
       "T101"
     ],
@@ -87,8 +87,8 @@
   },
   {
     "id": "T103",
-    "title": "T103 pgm-prot : énumération Protection et simulation IGS027A Cave (command_handler_ddp3)",
-    "phase": "P1 ROMs, déchiffrement, bus",
+    "title": "T103 pgm-prot : \u00e9num\u00e9ration Protection et simulation IGS027A Cave (command_handler_ddp3)",
+    "phase": "P1 ROMs, d\u00e9chiffrement, bus",
     "deps": [
       "T102"
     ],
@@ -98,8 +98,8 @@
   },
   {
     "id": "T104",
-    "title": "T104 pgm-bus : RTC V3021 (port, date déterministe, calendrier)",
-    "phase": "P1 ROMs, déchiffrement, bus",
+    "title": "T104 pgm-bus : RTC V3021 (port, date d\u00e9terministe, calendrier)",
+    "phase": "P1 ROMs, d\u00e9chiffrement, bus",
     "deps": [
       "T103"
     ],
@@ -110,7 +110,7 @@
   {
     "id": "T105",
     "title": "T105 pgm-bus : carte son Z80 (SoundBoard, RAM 64 Kio, latches, NMI, HALT, serveur de broches)",
-    "phase": "P1 ROMs, déchiffrement, bus",
+    "phase": "P1 ROMs, d\u00e9chiffrement, bus",
     "deps": [
       "T104"
     ],
@@ -120,8 +120,8 @@
   },
   {
     "id": "T106",
-    "title": "T106 pgm-bus : bus 68000 (1/2) — ROM, RAM + miroir, NVRAM, palette, vidéo (VideoPort), entrées",
-    "phase": "P1 ROMs, déchiffrement, bus",
+    "title": "T106 pgm-bus : bus 68000 (1/2) \u2014 ROM, RAM + miroir, NVRAM, palette, vid\u00e9o (VideoPort), entr\u00e9es",
+    "phase": "P1 ROMs, d\u00e9chiffrement, bus",
     "deps": [
       "T105"
     ],
@@ -131,8 +131,8 @@
   },
   {
     "id": "T106b",
-    "title": "T106b pgm-bus : bus 68000 (2/2) — latches son, fenêtre RAM Z80, contrôle Z80, RTC, IRQ4/IRQ6",
-    "phase": "P1 ROMs, déchiffrement, bus",
+    "title": "T106b pgm-bus : bus 68000 (2/2) \u2014 latches son, fen\u00eatre RAM Z80, contr\u00f4le Z80, RTC, IRQ4/IRQ6",
+    "phase": "P1 ROMs, d\u00e9chiffrement, bus",
     "deps": [
       "T106"
     ],
@@ -142,8 +142,8 @@
   },
   {
     "id": "T200",
-    "title": "T200 pgm-gfx : palette xRGB_555 (pal5bit, 0x900 entrées)",
-    "phase": "P2 Vidéo IGS023",
+    "title": "T200 pgm-gfx : palette xRGB_555 (pal5bit, 0x900 entr\u00e9es)",
+    "phase": "P2 Vid\u00e9o IGS023",
     "deps": [
       "T106b"
     ],
@@ -153,8 +153,8 @@
   },
   {
     "id": "T201",
-    "title": "T201 pgm-gfx : décodage des tuiles texte 8×8×4 et fond 32×32×5",
-    "phase": "P2 Vidéo IGS023",
+    "title": "T201 pgm-gfx : d\u00e9codage des tuiles texte 8\u00d78\u00d74 et fond 32\u00d732\u00d75",
+    "phase": "P2 Vid\u00e9o IGS023",
     "deps": [
       "T200"
     ],
@@ -164,8 +164,8 @@
   },
   {
     "id": "T202",
-    "title": "T202 pgm-gfx : état vidéo (Video), ROM graphiques, RAM vidéo et registres",
-    "phase": "P2 Vidéo IGS023",
+    "title": "T202 pgm-gfx : \u00e9tat vid\u00e9o (Video), ROM graphiques, RAM vid\u00e9o et registres",
+    "phase": "P2 Vid\u00e9o IGS023",
     "deps": [
       "T201"
     ],
@@ -175,8 +175,8 @@
   },
   {
     "id": "T203",
-    "title": "T203 pgm-gfx : tilemaps fond (32×32, défilement par ligne) et texte (8×8)",
-    "phase": "P2 Vidéo IGS023",
+    "title": "T203 pgm-gfx : tilemaps fond (32\u00d732, d\u00e9filement par ligne) et texte (8\u00d78)",
+    "phase": "P2 Vid\u00e9o IGS023",
     "deps": [
       "T202"
     ],
@@ -187,7 +187,7 @@
   {
     "id": "T204",
     "title": "T204 pgm-gfx : liste de sprites (get_sprites) et table de zoom",
-    "phase": "P2 Vidéo IGS023",
+    "phase": "P2 Vid\u00e9o IGS023",
     "deps": [
       "T203"
     ],
@@ -198,7 +198,7 @@
   {
     "id": "T205",
     "title": "T205 pgm-gfx : dessin des sprites sans zoom (get_sprite_pix, draw_pix, draw_sprite_new_basic)",
-    "phase": "P2 Vidéo IGS023",
+    "phase": "P2 Vid\u00e9o IGS023",
     "deps": [
       "T204"
     ],
@@ -208,8 +208,8 @@
   },
   {
     "id": "T206",
-    "title": "T206 pgm-gfx : sprites zoomés (draw_sprite_line, draw_sprite_new_zoomed) et draw_sprites",
-    "phase": "P2 Vidéo IGS023",
+    "title": "T206 pgm-gfx : sprites zoom\u00e9s (draw_sprite_line, draw_sprite_new_zoomed) et draw_sprites",
+    "phase": "P2 Vid\u00e9o IGS023",
     "deps": [
       "T205"
     ],
@@ -220,7 +220,7 @@
   {
     "id": "T207",
     "title": "T207 pgm-gfx : composition de trame (screen_update) vers le framebuffer",
-    "phase": "P2 Vidéo IGS023",
+    "phase": "P2 Vid\u00e9o IGS023",
     "deps": [
       "T206"
     ],
@@ -230,8 +230,8 @@
   },
   {
     "id": "T208",
-    "title": "T208 pgm-bus : branchement de la vidéo (VideoPort pour pgm_gfx::Video)",
-    "phase": "P2 Vidéo IGS023",
+    "title": "T208 pgm-bus : branchement de la vid\u00e9o (VideoPort pour pgm_gfx::Video)",
+    "phase": "P2 Vid\u00e9o IGS023",
     "deps": [
       "T207"
     ],
@@ -263,7 +263,7 @@
   },
   {
     "id": "T302",
-    "title": "T302 pgm-ics2115 : génération d'un échantillon (fill_output, sound_stream_update), keyon, recalc_irq",
+    "title": "T302 pgm-ics2115 : g\u00e9n\u00e9ration d'un \u00e9chantillon (fill_output, sound_stream_update), keyon, recalc_irq",
     "phase": "P3 Son ICS2115",
     "deps": [
       "T301"
@@ -285,7 +285,7 @@
   },
   {
     "id": "T304",
-    "title": "T304 pgm-ics2115 : écriture des registres (reg_write)",
+    "title": "T304 pgm-ics2115 : \u00e9criture des registres (reg_write)",
     "phase": "P3 Son ICS2115",
     "deps": [
       "T303"
@@ -296,7 +296,7 @@
   },
   {
     "id": "T305",
-    "title": "T305 pgm-ics2115 : ports d'accès, minuteries et adaptateur cadencé (horloges ICS)",
+    "title": "T305 pgm-ics2115 : ports d'acc\u00e8s, minuteries et adaptateur cadenc\u00e9 (horloges ICS)",
     "phase": "P3 Son ICS2115",
     "deps": [
       "T304"
@@ -318,7 +318,7 @@
   },
   {
     "id": "T307",
-    "title": "T307 pgm-bus : ICS2115 réel sur la carte son (SoundChip pour ClockedIcs2115)",
+    "title": "T307 pgm-bus : ICS2115 r\u00e9el sur la carte son (SoundChip pour ClockedIcs2115)",
     "phase": "P3 Son ICS2115",
     "deps": [
       "T306"
@@ -330,7 +330,7 @@
   {
     "id": "T400",
     "title": "T400 pgm-core : Machine (construction depuis Game, reset, accesseurs)",
-    "phase": "P4 Intégration",
+    "phase": "P4 Int\u00e9gration",
     "deps": [
       "T307"
     ],
@@ -340,8 +340,8 @@
   },
   {
     "id": "T401",
-    "title": "T401 pgm-core : hôte 68000 (Bus), rattrapage de la carte son, boucle de trame à frontières absolues",
-    "phase": "P4 Intégration",
+    "title": "T401 pgm-core : h\u00f4te 68000 (Bus), rattrapage de la carte son, boucle de trame \u00e0 fronti\u00e8res absolues",
+    "phase": "P4 Int\u00e9gration",
     "deps": [
       "T400"
     ],
@@ -351,8 +351,8 @@
   },
   {
     "id": "T402",
-    "title": "T402 pgm-core : événements de trame — IRQ4, VBLANK (rendu, copie des sprites, IRQ6), seconde RTC",
-    "phase": "P4 Intégration",
+    "title": "T402 pgm-core : \u00e9v\u00e9nements de trame \u2014 IRQ4, VBLANK (rendu, copie des sprites, IRQ6), seconde RTC",
+    "phase": "P4 Int\u00e9gration",
     "deps": [
       "T401"
     ],
@@ -362,8 +362,8 @@
   },
   {
     "id": "T403",
-    "title": "T403 pgm-core : API publique — boucle, entrées, audio 33 075 Hz par trame",
-    "phase": "P4 Intégration",
+    "title": "T403 pgm-core : API publique \u2014 boucle, entr\u00e9es, audio 33 075 Hz par trame",
+    "phase": "P4 Int\u00e9gration",
     "deps": [
       "T402"
     ],
@@ -373,8 +373,8 @@
   },
   {
     "id": "T404",
-    "title": "T404 Espgaluda (espgal) : démarrage et attract mode (golden MAME, ROT270)",
-    "phase": "P4 Intégration",
+    "title": "T404 Espgaluda (espgal) : d\u00e9marrage et attract mode (golden MAME, ROT270)",
+    "phase": "P4 Int\u00e9gration",
     "deps": [
       "T403"
     ],
@@ -384,8 +384,8 @@
   },
   {
     "id": "T405",
-    "title": "T405 DoDonPachi III (ddp3) : démarrage, NVRAM par défaut, attract mode (golden MAME)",
-    "phase": "P4 Intégration",
+    "title": "T405 DoDonPachi III (ddp3) : d\u00e9marrage, NVRAM par d\u00e9faut, attract mode (golden MAME)",
+    "phase": "P4 Int\u00e9gration",
     "deps": [
       "T404"
     ],
@@ -395,8 +395,8 @@
   },
   {
     "id": "T406",
-    "title": "T406 DoDonPachi Dai-Ou-Jou Black Label (ddpdojblk) : clone (ROM du parent), NVRAM « needed to boot »",
-    "phase": "P4 Intégration",
+    "title": "T406 DoDonPachi Dai-Ou-Jou Black Label (ddpdojblk) : clone (ROM du parent), NVRAM \u00ab needed to boot \u00bb",
+    "phase": "P4 Int\u00e9gration",
     "deps": [
       "T405"
     ],
@@ -406,8 +406,8 @@
   },
   {
     "id": "T407",
-    "title": "T407 pgm-core : savestates (sérialisation complète, ROM exclues)",
-    "phase": "P4 Intégration",
+    "title": "T407 pgm-core : savestates (s\u00e9rialisation compl\u00e8te, ROM exclues)",
+    "phase": "P4 Int\u00e9gration",
     "deps": [
       "T406"
     ],
@@ -417,7 +417,7 @@
   },
   {
     "id": "T500",
-    "title": "T500 pgm-gui : dépendances JAMMA épinglées et conversion des entrées (JammaInputs -> P1P2/P3P4/Service)",
+    "title": "T500 pgm-gui : d\u00e9pendances JAMMA \u00e9pingl\u00e9es et conversion des entr\u00e9es (JammaInputs -> P1P2/P3P4/Service)",
     "phase": "P5 GUI (frontal JAMMA)",
     "deps": [
       "T407"
@@ -428,18 +428,18 @@
   },
   {
     "id": "T501",
-    "title": "T501 pgm-gui : carte PgmBoard (BoardInfo, vidéo, son, entrées, DIP décrits, NVRAM, savestates)",
+    "title": "T501 pgm-gui : carte PgmBoard (BoardInfo, vid\u00e9o, son, entr\u00e9es, DIP d\u00e9crits, NVRAM, savestates)",
     "phase": "P5 GUI (frontal JAMMA)",
     "deps": [
       "T500"
     ],
     "file": "tasks/T501.md",
     "assignee": "rust-dev",
-    "status": "todo"
+    "status": "done"
   },
   {
     "id": "T502",
-    "title": "T502 pgm-gui : catalogue (PgmDriver), point d'entrée et validation manuelle",
+    "title": "T502 pgm-gui : catalogue (PgmDriver), point d'entr\u00e9e et validation manuelle",
     "phase": "P5 GUI (frontal JAMMA)",
     "deps": [
       "T501"
@@ -450,7 +450,7 @@
   },
   {
     "id": "T503",
-    "title": "T503 pgm-core : primitives de débogage (pas à pas, lectures sans effet de bord)",
+    "title": "T503 pgm-core : primitives de d\u00e9bogage (pas \u00e0 pas, lectures sans effet de bord)",
     "phase": "P5 GUI (frontal JAMMA)",
     "deps": [
       "T502"
@@ -472,7 +472,7 @@
   },
   {
     "id": "T505",
-    "title": "T505 pgm-gui : tests d'intégration par le contrat JAMMA",
+    "title": "T505 pgm-gui : tests d'int\u00e9gration par le contrat JAMMA",
     "phase": "P5 GUI (frontal JAMMA)",
     "deps": [
       "T504"
@@ -483,7 +483,7 @@
   },
   {
     "id": "T600",
-    "title": "T600 pgm-bus : carte mémoire PGM standard (BIOS + banque de jeu, fin de ROM par machine, RAM partagée de protection)",
+    "title": "T600 pgm-bus : carte m\u00e9moire PGM standard (BIOS + banque de jeu, fin de ROM par machine, RAM partag\u00e9e de protection)",
     "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
     "deps": [
       "T505"
@@ -494,7 +494,7 @@
   },
   {
     "id": "T601",
-    "title": "T601 pgm-core : machine « pgm » (BIOS pgm.zip, init_pgm), démarrage du BIOS seul",
+    "title": "T601 pgm-core : machine \u00ab pgm \u00bb (BIOS pgm.zip, init_pgm), d\u00e9marrage du BIOS seul",
     "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
     "deps": [
       "T600"
@@ -505,7 +505,7 @@
   },
   {
     "id": "T602",
-    "title": "T602 Ketsui (ket) : jeu Cave (déchiffrement KET, protection 0x400000)",
+    "title": "T602 Ketsui (ket) : jeu Cave (d\u00e9chiffrement KET, protection 0x400000)",
     "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
     "deps": [
       "T601"
@@ -516,7 +516,7 @@
   },
   {
     "id": "T603",
-    "title": "T603 pgm-prot : ASIC3 (Oriental Legend) — port de pgmprot_orlegend.cpp",
+    "title": "T603 pgm-prot : ASIC3 (Oriental Legend) \u2014 port de pgmprot_orlegend.cpp",
     "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
     "deps": [
       "T602"
@@ -527,7 +527,7 @@
   },
   {
     "id": "T604",
-    "title": "T604 Oriental Legend (orlegend) : intégration ASIC3 (golden MAME)",
+    "title": "T604 Oriental Legend (orlegend) : int\u00e9gration ASIC3 (golden MAME)",
     "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
     "deps": [
       "T603"
@@ -538,7 +538,7 @@
   },
   {
     "id": "T605",
-    "title": "T605 pgm-cart : déchiffrements IGS025 (drgw2, killbld, dw3) et correctifs ROM des init_drgw2*",
+    "title": "T605 pgm-cart : d\u00e9chiffrements IGS025 (drgw2, killbld, dw3) et correctifs ROM des init_drgw2*",
     "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
     "deps": [
       "T604"
@@ -549,7 +549,7 @@
   },
   {
     "id": "T606",
-    "title": "T606 pgm-prot : IGS025 (1/2) — état, killbld_igs025_prot_w/r, hold et hilo",
+    "title": "T606 pgm-prot : IGS025 (1/2) \u2014 \u00e9tat, killbld_igs025_prot_w/r, hold et hilo",
     "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
     "deps": [
       "T605"
@@ -560,7 +560,7 @@
   },
   {
     "id": "T606b",
-    "title": "T606b pgm-prot : IGS025 (2/2) — drgw2_d80000_protection_w, variantes Dragon World II, Protection",
+    "title": "T606b pgm-prot : IGS025 (2/2) \u2014 drgw2_d80000_protection_w, variantes Dragon World II, Protection",
     "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
     "deps": [
       "T606"
@@ -571,7 +571,7 @@
   },
   {
     "id": "T607",
-    "title": "T607 Dragon World II (drgw2) : intégration IGS025 + IGS012 (golden MAME)",
+    "title": "T607 Dragon World II (drgw2) : int\u00e9gration IGS025 + IGS012 (golden MAME)",
     "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
     "deps": [
       "T606b"
@@ -582,7 +582,7 @@
   },
   {
     "id": "T608",
-    "title": "T608 pgm-prot : IGS022 (1/2) — état, DMA chiffré, pile, registres",
+    "title": "T608 pgm-prot : IGS022 (1/2) \u2014 \u00e9tat, DMA chiffr\u00e9, pile, registres",
     "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
     "deps": [
       "T607"
@@ -593,7 +593,7 @@
   },
   {
     "id": "T608b",
-    "title": "T608b pgm-prot : IGS022 (2/2) — handle_command, 0x6D, tables killbld/dw3, Protection::Killbld",
+    "title": "T608b pgm-prot : IGS022 (2/2) \u2014 handle_command, 0x6D, tables killbld/dw3, Protection::Killbld",
     "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
     "deps": [
       "T608"
@@ -604,7 +604,7 @@
   },
   {
     "id": "T609",
-    "title": "T609 The Killing Blade (killbld) et Dragon World 3 (drgw3) : intégration IGS025 + IGS022",
+    "title": "T609 The Killing Blade (killbld) et Dragon World 3 (drgw3) : int\u00e9gration IGS025 + IGS022",
     "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
     "deps": [
       "T608b"
@@ -615,7 +615,7 @@
   },
   {
     "id": "T610",
-    "title": "T610 pgm-prot : simulations IGS027A type 1 (kov, kovplus, puzlstar, py2k2) — commandes",
+    "title": "T610 pgm-prot : simulations IGS027A type 1 (kov, kovplus, puzlstar, py2k2) \u2014 commandes",
     "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
     "deps": [
       "T609"
@@ -626,7 +626,7 @@
   },
   {
     "id": "T611",
-    "title": "T611 Knights of Valour (kov, kovplus), Puzzle Star (puzlstar), Photo Y2K 2 (py2k2) : intégration",
+    "title": "T611 Knights of Valour (kov, kovplus), Puzzle Star (puzlstar), Photo Y2K 2 (py2k2) : int\u00e9gration",
     "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
     "deps": [
       "T610"
@@ -648,8 +648,8 @@
   },
   {
     "id": "T700",
-    "title": "T700 Banc de performance, exemples (trames, audio) et mesure de référence",
-    "phase": "P7 Précision et outils",
+    "title": "T700 Banc de performance, exemples (trames, audio) et mesure de r\u00e9f\u00e9rence",
+    "phase": "P7 Pr\u00e9cision et outils",
     "deps": [
       "T612"
     ],
@@ -659,8 +659,8 @@
   },
   {
     "id": "T701",
-    "title": "T701 Précision : revue des questions ouvertes (Q-VBL, Q-IRQ4, Q-NVRAM, Q-LATCH, Q-BYTEWR, Q-DSW, Q-UNMAP, Q-PAL9) contre les golden",
-    "phase": "P7 Précision et outils",
+    "title": "T701 Pr\u00e9cision : revue des questions ouvertes (Q-VBL, Q-IRQ4, Q-NVRAM, Q-LATCH, Q-BYTEWR, Q-DSW, Q-UNMAP, Q-PAL9) contre les golden",
+    "phase": "P7 Pr\u00e9cision et outils",
     "deps": [
       "T700"
     ],
@@ -670,8 +670,8 @@
   },
   {
     "id": "T702",
-    "title": "T702 Périmètre ARM7 : ADR et plan des jeux à IGS027A réel (kovsh, photoy2k, kov2, ddp2, martmast, dmnfrnt, theglad…)",
-    "phase": "P7 Précision et outils",
+    "title": "T702 P\u00e9rim\u00e8tre ARM7 : ADR et plan des jeux \u00e0 IGS027A r\u00e9el (kovsh, photoy2k, kov2, ddp2, martmast, dmnfrnt, theglad\u2026)",
+    "phase": "P7 Pr\u00e9cision et outils",
     "deps": [
       "T701"
     ],
