@@ -505,14 +505,14 @@
   },
   {
     "id": "T602",
-    "title": "T602 Ketsui (ket) : jeu Cave (d\u00e9chiffrement KET, protection 0x400000)",
+    "title": "T602 Ketsui (ket) : jeu Cave (déchiffrement KET, protection 0x400000)",
     "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
     "deps": [
       "T601"
     ],
     "file": "tasks/T602.md",
     "assignee": "rust-dev",
-    "status": "todo"
+    "status": "done"
   },
   {
     "id": "T603",
