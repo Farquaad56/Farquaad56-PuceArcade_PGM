@@ -555,8 +555,8 @@
       "T605"
     ],
     "file": "tasks/T606.md",
-    "assignee": "rust-dev",
-    "status": "todo"
+    "assignee": "claude",
+    "status": "done"
   },
   {
     "id": "T606b",
@@ -566,8 +566,8 @@
       "T606"
     ],
     "file": "tasks/T606b.md",
-    "assignee": "rust-dev",
-    "status": "todo"
+    "assignee": "claude",
+    "status": "done"
   },
   {
     "id": "T607",
@@ -577,8 +577,8 @@
       "T606b"
     ],
     "file": "tasks/T607.md",
-    "assignee": "rust-dev",
-    "status": "todo"
+    "assignee": "claude",
+    "status": "done"
   },
   {
     "id": "T608",

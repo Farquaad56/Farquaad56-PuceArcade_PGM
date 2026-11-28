@@ -61,3 +61,85 @@ fn parse_games(content: &str) -> std::collections::BTreeMap<String, bool> {
     }
     games
 }
+
+/// Charge un jeu depuis pgm.toml ; None (test « ignoré ») si le romset est absent.
+#[allow(dead_code)]
+pub fn try_machine(game: &str) -> Option<pgm_core::Machine> {
+    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let config = pgm_cart::config::Config::load(&manifest_dir.join("../../pgm.toml")).ok()?;
+    match pgm_cart::game::load_game(&config, game) {
+        Ok(g) => Some(pgm_core::Machine::new(g, config.rtc).expect("Machine::new")),
+        Err(e) => {
+            println!("{game} : ignoré ({e})");
+            None
+        }
+    }
+}
+
+/// Compare les trames 120/600/1500/3000 aux golden MAME (seuil 2 %), met à jour metrics/games.json.
+/// Golden absents : le jeu est seulement exécuté (pas de double faute) et les trames sont écrites dans target/frames.
+#[allow(dead_code)]
+pub fn golden_run(game: &str, rot: pgm_testkit::golden::Rot) {
+    let Some(mut m) = try_machine(game) else {
+        return;
+    };
+    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut failures = Vec::new();
+    let mut compared = 0;
+    for frame in 1..=3000u64 {
+        m.run_frame();
+        assert!(
+            !m.cpu.is_stopped(),
+            "{game} : double faute à la trame {frame}"
+        );
+        if ![120, 600, 1500, 3000].contains(&frame) {
+            continue;
+        }
+        write_png(
+            m.framebuffer(),
+            &manifest_dir.join(format!("../../target/frames/{game}_f{frame:06}.png")),
+        );
+        let golden = pgm_testkit::golden::golden_dir(game).join(format!("f{frame:06}.png"));
+        if !golden.exists() {
+            println!(
+                "{game} trame {frame} : golden absent ({})",
+                golden.display()
+            );
+            continue;
+        }
+        compared += 1;
+        let d = pgm_testkit::golden::diff_frame_rot(m.framebuffer(), &golden, rot)
+            .unwrap_or_else(|e| panic!("{game} trame {frame} : {e}"));
+        println!(
+            "{game} trame {frame} : {:.4} % différents",
+            d.ratio() * 100.0
+        );
+        if d.ratio() > 0.02 {
+            failures.push(format!("trame {frame} : {:.2} %", d.ratio() * 100.0));
+        }
+    }
+    if compared > 0 {
+        update_game_metrics(game, failures.is_empty());
+    }
+    assert!(
+        failures.is_empty(),
+        "{game} : golden en échec : {failures:?}"
+    );
+}
+
+/// Deux machines neuves, 600 trames : framebuffers identiques.
+#[allow(dead_code)]
+pub fn determinism_run(game: &str) {
+    let (Some(mut a), Some(mut b)) = (try_machine(game), try_machine(game)) else {
+        return;
+    };
+    for _ in 0..600 {
+        a.run_frame();
+        b.run_frame();
+    }
+    assert_eq!(
+        a.framebuffer().crc32(),
+        b.framebuffer().crc32(),
+        "{game} : non déterministe"
+    );
+}

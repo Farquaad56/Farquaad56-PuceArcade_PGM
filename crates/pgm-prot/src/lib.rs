@@ -4,6 +4,7 @@
 pub mod asic3;
 pub mod cave;
 pub mod igs025;
+pub mod igs025_drgw2;
 
 /// Protection chip abstraction. The bus queries the protection BEFORE the base card
 /// for address ranges it declares.
@@ -13,7 +14,8 @@ pub enum Protection {
     None,
     CaveSim(cave::CaveSim),
     Asic3(asic3::Asic3),
-    Igs025(igs025::Igs025),
+    /// Dragon World II : IGS025 en 0xD80000-0xD80003 (IGS012 non émulé, comme MAME).
+    Drgw2(igs025::Igs025),
 }
 
 impl Protection {
@@ -37,8 +39,13 @@ impl Protection {
                 };
                 Protection::Asic3(asic3::Asic3::new(region))
             }
-            "init_killbld" | "init_drgw2" | "init_dw3" => Protection::Igs025(igs025::Igs025::new()),
-            _ => Protection::None,
+            _ => {
+                if let Some(chip) = igs025_drgw2::drgw2_igs025(init) {
+                    Protection::Drgw2(chip)
+                } else {
+                    Protection::None
+                }
+            }
         }
     }
 
@@ -64,10 +71,10 @@ impl Protection {
                     None
                 }
             }
-            Protection::Igs025(chip) => {
-                // IGS025 uses read16smo at 0x800000-0x80000F (killbld protection range)
-                if (0x800000..=0x80000F).contains(&addr) {
-                    let offset = ((addr - 0x800000) >> 1) as u8;
+            Protection::Drgw2(chip) => {
+                // read16sm killbld_igs025_prot_r, 0xD80000-0xD80003 (offset en mots)
+                if (0xD80000..=0xD80003).contains(&addr) {
+                    let offset = ((addr - 0xD80000) >> 1) as u8;
                     Some(chip.killbld_igs025_prot_r(offset))
                 } else {
                     None
@@ -102,10 +109,10 @@ impl Protection {
                     false
                 }
             }
-            Protection::Igs025(chip) => {
-                if (0x800000..=0x80000F).contains(&addr) {
-                    let offset = ((addr - 0x800000) >> 1) as u8;
-                    chip.killbld_igs025_prot_w(offset, data);
+            Protection::Drgw2(chip) => {
+                if (0xD80000..=0xD80003).contains(&addr) {
+                    let offset = ((addr - 0xD80000) >> 1) as u8;
+                    chip.drgw2_d80000_protection_w(offset, data);
                     true
                 } else {
                     false
@@ -120,7 +127,7 @@ impl Protection {
             Protection::None => {}
             Protection::CaveSim(sim) => sim.reset(),
             Protection::Asic3(asic) => asic.reset(),
-            Protection::Igs025(chip) => chip.reset(),
+            Protection::Drgw2(chip) => chip.reset(),
         }
     }
 }
@@ -297,5 +304,28 @@ mod tests {
             let r2 = prot2.read(0xC04000);
             assert_eq!(r1, r2);
         }
+    }
+
+    #[test]
+    fn test_drgw2_for_game_range() {
+        let mut prot = Protection::for_game("init_drgw2", "pgm");
+        match &prot {
+            Protection::Drgw2(c) => {
+                assert_eq!(c.kb_region, 6);
+                assert_eq!(c.kb_game_id, 0x06060606);
+            }
+            _ => panic!("expected Drgw2"),
+        }
+        assert!(prot.read(0xD80000).is_some());
+        assert!(prot.read(0xD80002).is_some());
+        assert!(prot.read(0xD80004).is_none());
+        assert!(prot.write(0xD80002, 0, false, false));
+        assert!(!prot.write(0xD80004, 0, false, false));
+        // kb_ptr = 1 puis cmd 5 : 0x3f00 | game_id[0]
+        prot.write(0xD80000, 0x20, false, false);
+        prot.write(0xD80002, 0x00, false, false);
+        prot.write(0xD80000, 0x05, false, false);
+        assert_eq!(prot.read(0xD80002), Some(0x3f06));
+        assert_eq!(prot.read(0xD80000), Some(0));
     }
 }

@@ -33,6 +33,12 @@ pub fn machine_config(info: &GameInfo) -> Option<MachineConfig> {
             nop_range: None,
             shared_ram: None,
         }),
+        "pgm_012_025_drgw2" => Some(MachineConfig {
+            map_kind: MapKind::Pgm,
+            rom_end: 0x1FFFFF,
+            nop_range: Some((0xD00000, 0xD00FFF)),
+            shared_ram: None,
+        }),
         // Other machines added by subsequent tasks (T602+)
         _ => None,
     }
@@ -68,5 +74,14 @@ mod tests {
         let cfg = machine_config(info).expect("orlegend should be supported");
         assert_eq!(cfg.map_kind, MapKind::Pgm);
         assert_eq!(cfg.rom_end, 0x3FFFFF);
+    }
+
+    #[test]
+    fn drgw2_config() {
+        let info = find_game("drgw2").unwrap();
+        let cfg = machine_config(info).unwrap();
+        assert_eq!(cfg.map_kind, MapKind::Pgm);
+        assert_eq!(cfg.rom_end, 0x1FFFFF);
+        assert_eq!(cfg.nop_range, Some((0xD00000, 0xD00FFF)));
     }
 }

@@ -18,7 +18,7 @@ pub struct Igs025 {
 
     // Public fields (set by caller)
     pub external_pending: bool,
-    #[serde(skip)]
+    #[cfg_attr(feature = "serde", serde(skip))]
     pub kb_source_data: Option<&'static [[u8; 0xEC]]>,
     pub kb_game_id: u32,
     pub kb_region: u32,
@@ -61,6 +61,8 @@ impl Igs025 {
         self.kb_swap = 0;
         self.olds_bs = 0;
         self.kb_cmd3 = 0;
+        // PORT-NOTE: m_execute_external est un appel immédiat dans MAME ; ici un drapeau consommé par l'appelant, effacé au reset.
+        self.external_pending = false;
     }
 
     /// Write to IGS025 (killbld_igs025_prot_w from MAME).
@@ -102,13 +104,27 @@ impl Igs025 {
         }
     }
 
+    /// drgw2_d80000_protection_w (igs025.cpp l.191-232).
+    pub fn drgw2_d80000_protection_w(&mut self, offset: u8, data: u16) {
+        if offset == 0 {
+            self.kb_cmd = data as i32;
+            return;
+        }
+
+        // 0x08-0x0c, 0x15, 0x17, 0xf2 : ignorés (MAME : logerror)
+        if let 0x20..=0x27 = self.kb_cmd {
+            self.kb_ptr += 1;
+            self.killbld_protection_calculate_hold((self.kb_cmd & 0x0f) as u8, data & 0xff);
+        }
+    }
+
     /// Read from IGS025 (killbld_igs025_prot_r from MAME).
     pub fn killbld_igs025_prot_r(&mut self, offset: u8) -> u16 {
         if offset != 0 {
             match self.kb_cmd {
                 0x00 => {
-                    // drgw3 - bitswap<8>(value, 0,1,2,3,4,5,6,7) is identity
-                    ((self.kb_swap + 1) & 0x7f) as u16
+                    // drgw3 - bitswap<8>(v, 0,1,2,3,4,5,6,7) : inversion des 8 bits (bit 7 <- bit 0)
+                    (((self.kb_swap as u16 + 1) & 0x7f) as u8).reverse_bits() as u16
                 }
                 0x01 => (self.kb_reg & 0x7f) as u16,
                 0x02 => self.olds_bs | 0x80,
@@ -188,6 +204,21 @@ mod tests {
     use super::*;
 
     #[test]
+    fn test_drgw2_d80000_w() {
+        let mut chip = Igs025::new();
+        chip.drgw2_d80000_protection_w(0, 0x00);
+        chip.drgw2_d80000_protection_w(1, 0x1234); // cmd 0 : ignoré (pas de kb_reg pour drgw2)
+        assert_eq!(chip.kb_reg, 0);
+        chip.drgw2_d80000_protection_w(0, 0x21);
+        chip.drgw2_d80000_protection_w(1, 0x02); // bit 1 de 0x02 = 1
+        assert_eq!(chip.kb_ptr, 1);
+        // old = 0 : rotate 0, ^0x2bad, ^1 (bit z,y), ^ (~0 bit13)<<4 = 0x10 -> 0x2bbc
+        assert_eq!(chip.kb_prot_hold, 0x2bbc);
+        chip.drgw2_d80000_protection_w(0, 0x05);
+        assert_eq!(chip.killbld_igs025_prot_r(1), 0x3f00);
+    }
+
+    #[test]
     fn test_igs025_reset_state() {
         let mut chip = Igs025::new();
 
@@ -249,9 +280,13 @@ mod tests {
         chip.killbld_igs025_prot_w(0, 0x00);
         chip.kb_swap = 0x3F;
 
-        // Read at offset 1 should return bitswap<8>(swap+1 & 0x7f, identity) = swap+1 & 0x7f
+        // bitswap<8>((0x3F+1) & 0x7f, 0..7) = inversion des bits de 0x40 = 0x02
         let result = chip.killbld_igs025_prot_r(1);
-        assert_eq!(result, (0x3F + 1) & 0x7f); // 0x40
+        assert_eq!(result, 0x02);
+        chip.kb_swap = 0xFF; // (0xFF + 1) & 0x7f = 0 (promotion int en C++)
+        assert_eq!(chip.killbld_igs025_prot_r(1), 0);
+        chip.kb_swap = 0x00; // 1 -> 0x80
+        assert_eq!(chip.killbld_igs025_prot_r(1), 0x80);
     }
 
     #[test]
@@ -422,5 +457,87 @@ mod tests {
             let result = chip.killbld_igs025_prot_r(1);
             assert_eq!(result & 0xff, want, "hold={:04X}", hold);
         }
+    }
+
+    #[test]
+    fn test_igs025_sequence_external_pending() {
+        // Test that external_pending is raised exactly when MAME calls m_execute_external
+        let mut chip = Igs025::new();
+
+        // Command 0x01 (drgw3): write 0x0002 triggers external
+        chip.killbld_igs025_prot_w(0, 0x01);
+        assert!(!chip.external_pending);
+        chip.killbld_igs025_prot_w(1, 0x0001); // Not the trigger value
+        assert!(!chip.external_pending);
+        chip.killbld_igs025_prot_w(1, 0x0002); // Trigger value
+        assert!(chip.external_pending);
+
+        // Reset and test command 0x02 (killbld): write 0x0001 triggers external + reg increment
+        chip.reset();
+        chip.killbld_igs025_prot_w(0, 0x02);
+        assert!(!chip.external_pending);
+        let old_reg = chip.kb_reg;
+        chip.killbld_igs025_prot_w(1, 0x0001); // Trigger value
+        assert!(chip.external_pending);
+        assert_eq!(chip.kb_reg, old_reg + 1);
+
+        // Other commands should not trigger external
+        chip.reset();
+        for cmd in [0x00, 0x03, 0x04] {
+            chip.killbld_igs025_prot_w(0, cmd as u16);
+            chip.killbld_igs025_prot_w(1, 0xFFFF);
+            assert!(
+                !chip.external_pending,
+                "cmd 0x{:X} should not trigger external",
+                cmd
+            );
+        }
+
+        // Command 0x20 series: no external trigger
+        chip.reset();
+        for cmd in [0x20, 0x21, 0x27] {
+            chip.killbld_igs025_prot_w(0, cmd as u16);
+            chip.killbld_igs025_prot_w(1, 0xFFFF);
+            assert!(
+                !chip.external_pending,
+                "cmd 0x{:X} should not trigger external",
+                cmd
+            );
+        }
+    }
+
+    #[test]
+    fn test_igs025_read_offset_zero() {
+        // Reading at offset 0 always returns 0 regardless of command
+        let mut chip = Igs025::new();
+        for cmd in [0x00, 0x01, 0x02, 0x03, 0x05] {
+            chip.killbld_igs025_prot_w(0, cmd as u16);
+            assert_eq!(
+                chip.killbld_igs025_prot_r(0),
+                0,
+                "offset 0 should return 0 for cmd 0x{:X}",
+                cmd
+            );
+        }
+    }
+
+    #[test]
+    fn test_igs025_hilo_select_wrap() {
+        // kb_prot_hilo_select wraps at 0xeb
+        let mut chip = Igs025::new();
+
+        // Create a static source data table (one region, all zeros)
+        const SOURCE: [[u8; 0xEC]; 1] = [[0u8; 0xEC]];
+        chip.kb_source_data = Some(&SOURCE);
+
+        // Set select to 0xea, trigger calculate_hilo -> should wrap to 0
+        chip.kb_prot_hilo_select = 0xea;
+        chip.killbld_igs025_prot_w(0, 0x40);
+        let _ = chip.killbld_igs025_prot_r(1);
+        assert_eq!(chip.kb_prot_hilo_select, 0xeb);
+
+        // Trigger again -> should wrap to 0
+        let _ = chip.killbld_igs025_prot_r(1);
+        assert_eq!(chip.kb_prot_hilo_select, 0);
     }
 }
