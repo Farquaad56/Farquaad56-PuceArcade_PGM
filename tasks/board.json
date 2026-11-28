@@ -494,14 +494,14 @@
   },
   {
     "id": "T601",
-    "title": "T601 pgm-core : machine \u00ab pgm \u00bb (BIOS pgm.zip, init_pgm), d\u00e9marrage du BIOS seul",
+    "title": "T601 pgm-core : machine « pgm » (BIOS pgm.zip, init_pgm), démarrage du BIOS seul",
     "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
     "deps": [
       "T600"
     ],
     "file": "tasks/T601.md",
     "assignee": "rust-dev",
-    "status": "todo"
+    "status": "done"
   },
   {
     "id": "T602",
