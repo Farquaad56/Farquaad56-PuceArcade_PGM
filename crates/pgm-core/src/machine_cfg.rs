@@ -45,6 +45,13 @@ pub fn machine_config(info: &GameInfo) -> Option<MachineConfig> {
             nop_range: None,
             shared_ram: Some((0x300000, 0x2000)),
         }),
+        // kov_sim_map : ROM de jeu jusqu'à 0x4EFFFF (protram simulée en 0x4F0000-0x4F003F)
+        "pgm_arm_type1_sim" => Some(MachineConfig {
+            map_kind: MapKind::Pgm,
+            rom_end: 0x4EFFFF,
+            nop_range: None,
+            shared_ram: None,
+        }),
         // Other machines added by subsequent tasks (T602+)
         _ => None,
     }
@@ -97,6 +104,14 @@ mod tests {
             let cfg = machine_config(find_game(g).unwrap()).unwrap();
             assert_eq!(cfg.rom_end, 0x2FFFFF, "{g}");
             assert_eq!(cfg.shared_ram, Some((0x300000, 0x2000)), "{g}");
+        }
+    }
+
+    #[test]
+    fn type1_sim_config() {
+        for g in ["kov", "kovplus", "puzlstar", "py2k2"] {
+            let cfg = machine_config(find_game(g).unwrap()).unwrap();
+            assert_eq!((cfg.map_kind, cfg.rom_end), (MapKind::Pgm, 0x4EFFFF), "{g}");
         }
     }
 }

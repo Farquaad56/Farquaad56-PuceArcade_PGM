@@ -2,11 +2,15 @@
 #![forbid(unsafe_code)]
 
 pub mod asic3;
-pub mod cave;
+/// Ancien module (P4) : la simulation Cave est désormais `type1_sim::Type1Sim` (Handler::Ddp3).
+pub mod cave {
+    pub use crate::type1_sim::CaveSim;
+}
 pub mod igs022;
 pub mod igs025;
 pub mod igs025_drgw2;
 pub mod killbld;
+pub mod type1_sim;
 
 /// Protection chip abstraction. The bus queries the protection BEFORE the base card
 /// for address ranges it declares.
@@ -48,6 +52,8 @@ impl Protection {
                     Protection::Drgw2(chip)
                 } else if let Some(k) = killbld::Killbld::for_init(init, input) {
                     Protection::Killbld(k)
+                } else if let Some(sim) = type1_sim::Type1Sim::for_init(init, input) {
+                    Protection::CaveSim(sim)
                 } else {
                     Protection::None
                 }
@@ -66,6 +72,10 @@ impl Protection {
                 if addr >= base && addr <= base + 5 {
                     let offset = (addr - base) >> 1;
                     Some(sim.read(offset))
+                } else if sim.protram != type1_sim::ProtRam::None
+                    && (0x4F0000..=0x4F003F).contains(&addr)
+                {
+                    Some(sim.protram_r((addr - 0x4F0000) >> 1))
                 } else {
                     None
                 }
@@ -365,5 +375,44 @@ mod tests {
         prot.write(0xD80000, 0x05, false, false);
         assert_eq!(prot.read(0xD80002), Some(0x3f06));
         assert_eq!(prot.read(0xD80000), Some(0));
+    }
+
+    #[test]
+    fn test_type1_sim_for_game() {
+        let mut kov = Protection::for_game("init_kov", "sango");
+        match &kov {
+            Protection::CaveSim(s) => {
+                assert_eq!(s.handler, type1_sim::Handler::Kov);
+                assert_eq!(s.region, 5);
+            }
+            _ => panic!("expected Type1Sim"),
+        }
+        assert!(kov.read(0x500004).is_some());
+        assert!(kov.read(0x500006).is_none());
+        assert_eq!(kov.read(0x4F0008), Some(0)); // simregion avant 0x99
+                                                 // commande 0x99 (reset), clé initiale 0 : w0 = 0, w1 = 0x0099
+        kov.write(0x500000, 0, false, false);
+        kov.write(0x500002, 0x0099, false, false);
+        assert_eq!(kov.read(0x4F0008), Some(5));
+        assert!(kov.read(0x4F0040).is_none());
+        match Protection::for_game("init_pstar", "pstar") {
+            Protection::CaveSim(s) => {
+                assert_eq!((s.handler, s.region), (type1_sim::Handler::Pstars, 5))
+            }
+            _ => panic!(),
+        }
+        match Protection::for_game("init_py2k2", "py2k2") {
+            Protection::CaveSim(s) => {
+                assert_eq!((s.handler, s.region), (type1_sim::Handler::Py2k2, 3))
+            }
+            _ => panic!(),
+        }
+        match Protection::for_game("init_ket", "") {
+            Protection::CaveSim(s) => assert_eq!(
+                (s.handler, s.protram),
+                (type1_sim::Handler::Ddp3, type1_sim::ProtRam::None)
+            ),
+            _ => panic!(),
+        }
     }
 }

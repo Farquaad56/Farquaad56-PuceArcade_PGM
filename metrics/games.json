@@ -1,7 +1,7 @@
 {
-  "pass": 9,
+  "pass": 13,
   "fail": 0,
-  "total": 9,
+  "total": 13,
   "games": {
     "ddp3": true,
     "ddpdojblk": true,
@@ -10,7 +10,11 @@
     "espgal": true,
     "ket": true,
     "killbld": true,
+    "kov": true,
+    "kovplus": true,
     "orlegend": true,
-    "pgm": true
+    "pgm": true,
+    "puzlstar": true,
+    "py2k2": true
   }
 }

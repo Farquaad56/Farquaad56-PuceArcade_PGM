@@ -39,7 +39,8 @@ impl Video {
             let pri = (spr2 >> 7) & 0x01;
             let offs = (((spr2 & 0x007F) as u32) << 16) | (spr3 as u32);
 
-            let width = (spr4 >> 9) & 0x1F;
+            // (spr4 & 0x7e00) >> 9 : 6 bits (jusqu'à 63 × 16 pixels ; py2k2 : fond de 42 × 16)
+            let width = (spr4 >> 9) & 0x3F;
             let height = spr4 & 0x01FF;
 
             // Zoom : si grow, idx = 0x10 - idx (peut dépasser la table de 16 entrées)
@@ -101,6 +102,15 @@ mod tests {
     fn make_video() -> Video {
         let roms = Arc::new(GfxRoms::default());
         Video::new(roms)
+    }
+
+    #[test]
+    fn width_six_bits() {
+        let mut v = make_video();
+        let mut ram = vec![0u16; 0x100];
+        ram[4] = 0x54E0; // py2k2 : largeur 0x2A, hauteur 0xE0
+        v.get_sprites(&ram);
+        assert_eq!((v.sprites[0].width, v.sprites[0].height), (0x2A, 0xE0));
     }
 
     #[test]

@@ -621,8 +621,8 @@
       "T609"
     ],
     "file": "tasks/T610.md",
-    "assignee": "rust-dev",
-    "status": "todo"
+    "assignee": "claude",
+    "status": "done"
   },
   {
     "id": "T611",
@@ -632,8 +632,8 @@
       "T610"
     ],
     "file": "tasks/T611.md",
-    "assignee": "rust-dev",
-    "status": "todo"
+    "assignee": "claude",
+    "status": "done"
   },
   {
     "id": "T612",

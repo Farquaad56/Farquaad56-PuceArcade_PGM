@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Génère crates/pgm-cart/src/crypt_tables.rs depuis ref/mame-pgm/pgmcrypt.cpp (MAME 0.287, BSD-3) :
-toutes les tables `static const (unsigned char|uint8_t) <nom>_tab[256]` -> `pub const <NOM>_TAB: [u8; 256]`.
+toutes les tables `static const (unsigned char|uint8_t) <nom>[_tab][256]` -> `pub const <NOM>_TAB: [u8; 256]` (pstar n'a pas de suffixe _tab).
 Usage : python tools/gen_crypt_tables.py [--check]   (spec: docs/spec/04-romsets-games.md §Déchiffrement)"""
 import re, sys, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -13,7 +13,7 @@ def main():
            "// license:BSD-3-Clause (données MAME, copyright-holders: David Haywood, ElSemi)",
            "//! Tables XOR (octet haut) des chiffrements IGS027A. spec: docs/spec/04 §Déchiffrement", ""]
     n = 0
-    for m in re.finditer(r"static const (?:unsigned char|uint8_t)\s+(\w+)_tab\[256\]\s*=\s*\{(.*?)\};", src, flags=re.S):
+    for m in re.finditer(r"static const (?:unsigned char|uint8_t)\s+(\w+?)(?:_tab)?\[256\]\s*=\s*\{(.*?)\};", src, flags=re.S):
         body = re.sub(r"//.*", "", m.group(2))
         vals = [int(v, 16) for v in re.findall(r"0x[0-9a-fA-F]+", body)]
         if len(vals) != 256:

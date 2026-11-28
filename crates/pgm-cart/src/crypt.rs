@@ -5,11 +5,15 @@
 //! copyright-holders: David Haywood, ElSemi
 //! spec: docs/spec/04 §Déchiffrement IGS027A
 
-use crate::crypt_tables::{ESPGAL_TAB, KET_TAB, PY2K2_TAB};
+use crate::crypt_tables::{ESPGAL_TAB, KET_TAB, KOV_TAB, PSTAR_TAB, PY2K2_TAB};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Scheme {
     Py2k2,
+    /// pgm_kov_decrypt (pgmcrypt.cpp l.91-114)
+    Kov,
+    /// pgm_pstar_decrypt (pgmcrypt.cpp l.226-247)
+    Pstar,
     Ket,
     Espgal,
     Drgw2,
@@ -20,7 +24,9 @@ pub enum Scheme {
 /// Détermine le schéma de déchiffrement à partir du nom d'init.
 pub fn scheme_for_init(init: &str) -> Option<Scheme> {
     match init {
-        "init_ddp3" => Some(Scheme::Py2k2),
+        "init_ddp3" | "init_py2k2" => Some(Scheme::Py2k2),
+        "init_kov" => Some(Scheme::Kov),
+        "init_pstar" => Some(Scheme::Pstar),
         "init_ket" => Some(Scheme::Ket),
         "init_espgal" => Some(Scheme::Espgal),
         "init_drgw2" | "init_dw2v100x" | "init_drgw2c" | "init_drgw2c101" | "init_drgw2j"
@@ -77,6 +83,14 @@ fn crypt3_alt2(i: usize) -> u16 {
 fn crypt3_alt3(i: usize) -> u16 {
     if (i & 0x080030) == 0x000010 {
         0x0004
+    } else {
+        0
+    }
+}
+
+fn crypt4(i: usize) -> u16 {
+    if (i & 0x000242) != 0x000042 {
+        0x0008
     } else {
         0
     }
@@ -169,12 +183,15 @@ pub fn decrypt(maincpu: &mut [u8], scheme: Scheme) {
 
     // Schémas IGS027A (Cave).
     let base = match scheme {
-        Scheme::Py2k2 => 0x100000,
+        Scheme::Py2k2 | Scheme::Kov | Scheme::Pstar => 0x100000,
         _ => 0,
     };
 
-    // 0x400000 octets = 0x200000 mots à déchiffrer.
-    let word_count: usize = 0x200000;
+    // rom_size / 2 mots : 0x400000 octets (pstar : 0x100000).
+    let word_count: usize = match scheme {
+        Scheme::Pstar => 0x80000,
+        _ => 0x200000,
+    };
 
     for i in 0..word_count {
         let addr = base + (i * 2);
@@ -189,6 +206,25 @@ pub fn decrypt(maincpu: &mut [u8], scheme: Scheme) {
                 result ^= crypt2_alt3(i);
                 result ^= crypt3_alt(i);
                 result ^= crypt4_alt(i);
+                result ^= crypt5(i);
+                result ^= crypt6_alt(i);
+                result ^= crypt7(i);
+                result ^= crypt8(i);
+            }
+            Scheme::Kov => {
+                result ^= crypt1(i);
+                result ^= crypt2_alt(i);
+                result ^= crypt3_alt(i);
+                result ^= crypt4(i);
+                result ^= crypt5(i);
+                result ^= crypt6_alt(i);
+                result ^= crypt7(i);
+                result ^= crypt8(i);
+            }
+            Scheme::Pstar => {
+                result ^= crypt1(i);
+                result ^= crypt3_alt2(i);
+                result ^= crypt4(i);
                 result ^= crypt5(i);
                 result ^= crypt6_alt(i);
                 result ^= crypt7(i);
@@ -220,6 +256,8 @@ pub fn decrypt(maincpu: &mut [u8], scheme: Scheme) {
         // Appliquer la table XOR (octet haut).
         let tab = match scheme {
             Scheme::Py2k2 => PY2K2_TAB,
+            Scheme::Kov => KOV_TAB,
+            Scheme::Pstar => PSTAR_TAB,
             Scheme::Ket => KET_TAB,
             Scheme::Espgal => ESPGAL_TAB,
             _ => unreachable!(),
@@ -327,5 +365,37 @@ mod tests {
         decrypt(&mut region, Scheme::Py2k2);
         decrypt(&mut region, Scheme::Py2k2);
         assert_eq!(region, original);
+    }
+
+    #[test]
+    fn kov_pstar_schemes() {
+        assert_eq!(scheme_for_init("init_kov"), Some(Scheme::Kov));
+        assert_eq!(scheme_for_init("init_pstar"), Some(Scheme::Pstar));
+        assert_eq!(scheme_for_init("init_py2k2"), Some(Scheme::Py2k2));
+        assert_eq!(scheme_for_init("init_kovboot"), None);
+        // mot 0 (i = 0) : kov = CRYPT1 ^ CRYPT4 ^ CRYPT6_ALT ^ CRYPT7 ^ (KOV_TAB[0] << 8) appliqué à 0
+        let mut m = vec![0u8; 0x500000];
+        decrypt(&mut m, Scheme::Kov);
+        let w0 = ((m[0x100000] as u16) << 8) | m[0x100001] as u16;
+        assert_eq!(
+            w0,
+            0x0001 ^ 0x0008 ^ 0x0020 ^ 0x0040 ^ ((KOV_TAB[0] as u16) << 8)
+        );
+        // involution
+        let mut a: Vec<u8> = (0..0x500000u32)
+            .map(|i| (i.wrapping_mul(2654435761) >> 13) as u8)
+            .collect();
+        let orig = a.clone();
+        for sc in [Scheme::Kov, Scheme::Pstar] {
+            decrypt(&mut a, sc);
+            assert_ne!(a, orig);
+            decrypt(&mut a, sc);
+            assert_eq!(a, orig);
+        }
+        // pstar : seulement 0x100000 octets à partir de 0x100000
+        let mut p = vec![0u8; 0x300000];
+        decrypt(&mut p, Scheme::Pstar);
+        assert!(p[0x200000..].iter().all(|&b| b == 0));
+        assert_ne!(p[0x100000..0x200000].iter().filter(|&&b| b != 0).count(), 0);
     }
 }
