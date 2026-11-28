@@ -13,7 +13,7 @@ impl Ics2115 {
                 let mut val = 0u8;
                 if self.irq_on {
                     val |= 0x80;
-                    if (self.irq_enabled & 3) != 0 && (self.irq_pending & 3) != 0 {
+                    if self.irq_enabled != 0 && (self.irq_pending & 3) != 0 {
                         val |= 1;
                     }
                     for i in 0..=self.active_osc as usize {

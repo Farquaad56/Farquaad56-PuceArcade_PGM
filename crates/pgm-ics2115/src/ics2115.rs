@@ -274,7 +274,8 @@ impl Ics2115 {
 
     /// Read a sample byte from ROM at voice's address space
     pub fn read_sample(&self, v: &Voice, addr: u32) -> u8 {
-        let offset = ((v.osc.saddr as u32) << 20) | (addr & 0xfffff);
+        // MAME l.486 : adresse sur 24 bits, (saddr << 20) & 0xFFFFFF (saddr est un octet complet)
+        let offset = (((v.osc.saddr as u32) << 20) & 0xff_ffff) | (addr & 0xfffff);
         if offset < self.rom.len() as u32 {
             self.rom[offset as usize]
         } else {
@@ -388,6 +389,13 @@ mod tests {
         let sample = chip.read_sample(&v, 0x10);
         assert_eq!(sample, 0x10); // rom[0x100010] = 0x10
 
+        // saddr = 0x45 : (0x45 << 20) & 0xFFFFFF = 0x500000 (masque 24 bits de MAME, bug vu sur espgal)
+        let mut big = vec![0u8; 0x600000];
+        big[0x557018] = 0x5A;
+        let chip2 = Ics2115::new(Arc::new(big));
+        let mut v2 = v.clone();
+        v2.osc.saddr = 0x45;
+        assert_eq!(chip2.read_sample(&v2, 0x57018), 0x5A);
         // saddr=2 -> offset beyond ROM (0x200000+)
         v.osc.saddr = 2;
         let sample2 = chip.read_sample(&v, 0x10);

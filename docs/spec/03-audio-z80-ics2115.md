@@ -2,7 +2,7 @@
 
 ## Carte son
 Z80 8,4672 MHz (12 500 ticks/T-state), 64 Kio de RAM (programme chargé par le 68000), E/S 01 §Z80, ICS2115 à 33,8688 MHz (3 125 ticks/horloge),
-ROM d'échantillons = région `ics` (adresse 24 bits ; `read_sample` = rom[(saddr << 20) | (addr & 0xFFFFF)], 0 hors région).
+ROM d'échantillons = région `ics` (adresse 24 bits ; `read_sample` = rom[((saddr << 20) & 0xFFFFFF) | (addr & 0xFFFFF)] (ics2115.cpp l.486 ; saddr est un octet complet), 0 hors région).
 Reset 0x5050 (0xC00008) : `ics.reset()` (device_reset, l.150-189) + Z80 relâché + reset Z80 ; autre valeur : Z80 en HALT.
 
 ## ICS2115 — port 1:1 de ics2115.cpp
