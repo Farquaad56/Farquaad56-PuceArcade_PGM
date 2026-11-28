@@ -4,6 +4,7 @@
 pub mod bits;
 pub mod clock;
 pub mod crc;
+pub mod experiment;
 pub mod input;
 pub mod video;
 

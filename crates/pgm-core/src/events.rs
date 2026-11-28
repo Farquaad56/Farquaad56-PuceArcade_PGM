@@ -15,11 +15,17 @@ pub fn run_events(host: &mut Host68k<'_>) {
 
     // VBLANK : ligne 224 — rendu, copie sprites, IRQ6 (ADR-004)
     if now >= *host.next_vblank {
-        // (a) Rendu avec la liste de sprites copiée au VBLANK précédent
-        host.bus.video.render(&host.bus.palette, host.fb);
+        if pgm_common::experiment::experiment("VBL_SPRITES_FIRST") {
+            // Variante Q-VBL (T701) : copie des sprites puis rendu
+            host.bus.video.latch_sprites(&host.bus.ram);
+            host.bus.video.render(&host.bus.palette, host.fb);
+        } else {
+            // (a) Rendu avec la liste de sprites copiée au VBLANK précédent
+            host.bus.video.render(&host.bus.palette, host.fb);
 
-        // (b) Copie de la liste des sprites depuis la RAM principale
-        host.bus.video.latch_sprites(&host.bus.ram);
+            // (b) Copie de la liste des sprites depuis la RAM principale
+            host.bus.video.latch_sprites(&host.bus.ram);
+        }
 
         // (c) IRQ6 maintenue (HOLD_LINE)
         host.bus.irq6 = true;

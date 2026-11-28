@@ -150,7 +150,11 @@ impl<V: VideoPort, C: SoundChip> PgmBus<V, C> {
                 } else {
                     0
                 };
-                self.ram[i] = (lo as u16) | ((hi as u16) << 8);
+                self.ram[i] = if pgm_common::experiment::experiment("NVRAM_BE") {
+                    ((lo as u16) << 8) | (hi as u16) // variante Q-NVRAM (T701)
+                } else {
+                    (lo as u16) | ((hi as u16) << 8)
+                };
             }
         } else {
             // No NVRAM: RAM stays at 0
@@ -221,7 +225,12 @@ impl<V: VideoPort, C: SoundChip> PgmBus<V, C> {
             0xC08000 => return self.inputs.p1p2,
             0xC08002 => return self.inputs.p3p4,
             0xC08004 => return self.inputs.service,
-            0xC08006 => return self.inputs.dsw,
+            0xC08006 => {
+                if pgm_common::experiment::experiment("DSW_FF") {
+                    return self.inputs.dsw | 0xFF00; // variante Q-DSW (T701)
+                }
+                return self.inputs.dsw;
+            }
             _ => {}
         }
 
@@ -230,8 +239,12 @@ impl<V: VideoPort, C: SoundChip> PgmBus<V, C> {
             return val;
         }
 
-        // (9) Unmapped: read 0
-        0
+        // (9) Unmapped: read 0 (Q-UNMAP ; variante T701 : 0xFFFF)
+        if pgm_common::experiment::experiment("UNMAP_FFFF") {
+            0xFFFF
+        } else {
+            0
+        }
     }
 
     /// Write a word to the bus.

@@ -12,10 +12,14 @@ use pgm_common::Framebuffer;
 impl Video {
     /// Rend l'image courante (registres, RAM vidéo et liste de sprites `self.sprites` tels quels)
     /// dans `fb` (0x00RRGGBB) avec la RAM palette.
-    pub fn render(&self, palette_ram: &[u16], fb: &mut Framebuffer) {
-        // 1. bitmap = 0x3FF (pen de fond), pri = 0
-        let mut bitmap = vec![BACKGROUND_PEN; BITMAP_W * 224];
-        let mut pri = vec![0u8; BITMAP_W * 224];
+    pub fn render(&mut self, palette_ram: &[u16], fb: &mut Framebuffer) {
+        // 1. bitmap = 0x3FF (pen de fond), pri = 0 (bitmaps de travail réutilisés)
+        let mut bitmap = std::mem::take(&mut self.work_bitmap);
+        let mut pri = std::mem::take(&mut self.work_pri);
+        bitmap.clear();
+        bitmap.resize(BITMAP_W * 224, BACKGROUND_PEN);
+        pri.clear();
+        pri.resize(BITMAP_W * 224, 0);
 
         // 2. Fond (priorité 2) si layer_mask bit 0
         if self.layer_mask & 1 != 0 {
@@ -36,6 +40,8 @@ impl Video {
         for (i, &pen) in bitmap.iter().enumerate() {
             fb.pixels[i] = pen_to_rgb(palette_ram, pen);
         }
+        self.work_bitmap = bitmap;
+        self.work_pri = pri;
     }
 
     /// Copie la liste de sprites depuis la RAM principale (appelé APRÈS render au VBLANK, ADR-004).
@@ -176,7 +182,7 @@ mod tests {
             sprmask: vec![],
         });
 
-        let v = Video::new(roms);
+        let mut v = Video::new(roms);
 
         let palette = make_palette();
         let mut fb1 = Framebuffer::new();

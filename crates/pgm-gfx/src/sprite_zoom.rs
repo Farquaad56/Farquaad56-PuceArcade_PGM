@@ -623,6 +623,8 @@ mod tests {
             ],
             roms: Arc::new(roms.clone()),
             layer_mask: 7,
+            work_bitmap: Vec::new(),
+            work_pri: Vec::new(),
         };
 
         draw_sprites(&roms, &v, &mut bitmap, &mut pribm);

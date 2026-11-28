@@ -21,6 +21,10 @@ pub fn color_from_word(w: u16) -> u32 {
 /// Résolution d'un pen en couleur RGB.
 /// Pen >= 0x900 ou hors limites -> noir (Q-PAL9).
 pub fn pen_to_rgb(palette_ram: &[u16], pen: u16) -> u32 {
+    if pgm_common::experiment::experiment("PAL9_WRAP") && !palette_ram.is_empty() {
+        // variante Q-PAL9 (T701) : pen modulo la taille de la palette
+        return color_from_word(palette_ram[pen as usize % palette_ram.len().min(PALETTE_ENTRIES)]);
+    }
     if (pen as usize) < PALETTE_ENTRIES && (pen as usize) < palette_ram.len() {
         color_from_word(palette_ram[pen as usize])
     } else {

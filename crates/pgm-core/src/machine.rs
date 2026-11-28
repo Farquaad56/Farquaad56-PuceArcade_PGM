@@ -158,6 +158,9 @@ impl Machine {
         self.frame_done = false;
         self.next_vblank = pgm_common::clock::TICKS_VBLANK_START;
         self.next_irq4 = TICKS_PER_FRAME; // Q-IRQ4 : pas d'IRQ4 à la trame 0
+        if pgm_common::experiment::experiment("IRQ4_T0") {
+            self.next_irq4 = 0; // variante Q-IRQ4 (T701)
+        }
         self.next_rtc = TICKS_PER_RTC_SECOND;
 
         // Audio

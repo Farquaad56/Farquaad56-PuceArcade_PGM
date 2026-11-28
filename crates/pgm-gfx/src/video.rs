@@ -88,6 +88,11 @@ pub struct Video {
     pub roms: Arc<GfxRoms>,
     /// Masque de couches : bit0=fond, bit1=sprites, bit2=texte. Défaut 7 (tout affiché).
     pub layer_mask: u32,
+    /// Bitmaps de travail de `render` (pens, priorités), réutilisés d'une trame à l'autre (T700).
+    #[cfg_attr(feature = "serde", serde(skip))]
+    pub work_bitmap: Vec<u16>,
+    #[cfg_attr(feature = "serde", serde(skip))]
+    pub work_pri: Vec<u8>,
 }
 
 impl Video {
@@ -99,6 +104,8 @@ impl Video {
             sprites: Vec::new(),
             roms,
             layer_mask: 7,
+            work_bitmap: Vec::new(),
+            work_pri: Vec::new(),
         };
         v.reset();
         v
@@ -138,7 +145,15 @@ impl Video {
     /// bg/tx : mot entier (pas de COMBINE_DATA). rowscroll+ : COMBINE_DATA.
     pub fn videoram_w(&mut self, w: usize, data: u16, uds: bool, lds: bool) {
         let w = w & 0x3FFF;
-        if w < 0x2000 {
+        if w < 0x3800 && pgm_common::experiment::experiment("BYTEWR_COMBINE") {
+            // variante Q-BYTEWR (T701) : COMBINE_DATA sur bg/tx
+            let a = if w < 0x2000 {
+                w & 0x7FF
+            } else {
+                0x2000 + (w & 0xFFF)
+            };
+            self.videoram[a] = pgm_common::combine_data(self.videoram[a], data, uds, lds);
+        } else if w < 0x2000 {
             // bg : miroir ×4, mot entier (Q-BYTEWR)
             self.videoram[w & 0x7FF] = data;
         } else if w < 0x3800 {
