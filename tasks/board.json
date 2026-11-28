@@ -516,14 +516,14 @@
   },
   {
     "id": "T603",
-    "title": "T603 pgm-prot : ASIC3 (Oriental Legend) \u2014 port de pgmprot_orlegend.cpp",
+    "title": "T603 pgm-prot : ASIC3 (Oriental Legend) — port de pgmprot_orlegend.cpp",
     "phase": "P6 Jeux PGM standard (BIOS pgm.zip)",
     "deps": [
       "T602"
     ],
     "file": "tasks/T603.md",
     "assignee": "rust-dev",
-    "status": "todo"
+    "status": "done"
   },
   {
     "id": "T604",

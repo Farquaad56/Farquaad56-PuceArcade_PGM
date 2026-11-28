@@ -89,6 +89,11 @@ pub fn registers(m: &Machine) -> Vec<(String, Vec<(String, String)>)> {
             ("valueresponse".into(), hex8(sim.valueresponse)),
             ("last_cmd".into(), format!("0x{:X}", sim.lastcommand)),
         ],
+        pgm_prot::Protection::Asic3(asic) => vec![
+            ("reg".into(), format!("0x{:X}", asic.reg)),
+            ("hold".into(), hex4(asic.hold)),
+            ("region".into(), asic.region.to_string()),
+        ],
     };
 
     // Son : latches, Z80 halt

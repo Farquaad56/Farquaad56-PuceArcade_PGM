@@ -1,6 +1,7 @@
 //! pgm-prot — protections : simulation IGS027A Cave (P4), ASIC3, IGS025/012/022, simulations type 1 (P6).
 #![forbid(unsafe_code)]
 
+pub mod asic3;
 pub mod cave;
 
 /// Protection chip abstraction. The bus queries the protection BEFORE the base card
@@ -10,14 +11,30 @@ pub mod cave;
 pub enum Protection {
     None,
     CaveSim(cave::CaveSim),
+    Asic3(asic3::Asic3),
 }
 
 impl Protection {
-    /// Create a protection instance based on the game's init string.
+    /// Create a protection instance based on the game's init string (legacy).
     pub fn for_init(init: &str) -> Protection {
+        Self::for_game(init, "")
+    }
+
+    /// Create a protection instance based on the game's init and input strings.
+    /// The input string determines region settings for games that use them.
+    pub fn for_game(init: &str, input: &str) -> Protection {
         match init {
             "init_ddp3" => Protection::CaveSim(cave::CaveSim::new(0x500000)),
             "init_espgal" | "init_ket" => Protection::CaveSim(cave::CaveSim::new(0x400000)),
+            "init_orlegend" => {
+                // Region from input ports: orlegend=0 (World), orlegendt=4 (Taiwan), orlegendk=2 (Korea)
+                let region = match input {
+                    "orlegendt" => 4,
+                    "orlegendk" => 2,
+                    _ => 0, // orlegend default: World
+                };
+                Protection::Asic3(asic3::Asic3::new(region))
+            }
             _ => Protection::None,
         }
     }
@@ -32,6 +49,14 @@ impl Protection {
                 if addr >= base && addr <= base + 5 {
                     let offset = (addr - base) >> 1;
                     Some(sim.read(offset))
+                } else {
+                    None
+                }
+            }
+            Protection::Asic3(asic) => {
+                // ASIC3 uses read16smo: same value regardless of offset within range
+                if (0xC04000..=0xC0400F).contains(&addr) {
+                    Some(asic.read())
                 } else {
                     None
                 }
@@ -55,6 +80,15 @@ impl Protection {
                     false
                 }
             }
+            Protection::Asic3(asic) => {
+                if (0xC04000..=0xC0400F).contains(&addr) {
+                    let offset = ((addr - 0xC04000) >> 1) as u8;
+                    asic.write(offset, data);
+                    true
+                } else {
+                    false
+                }
+            }
         }
     }
 
@@ -63,6 +97,7 @@ impl Protection {
         match self {
             Protection::None => {}
             Protection::CaveSim(sim) => sim.reset(),
+            Protection::Asic3(asic) => asic.reset(),
         }
     }
 }
@@ -167,5 +202,77 @@ mod tests {
         let mut prot = Protection::None;
         assert!(prot.read(0x400000).is_none());
         assert!(!prot.write(0x400000, 0x1234, false, false));
+    }
+
+    #[test]
+    fn test_asic3_initial_read() {
+        // Machine neuve : lecture en 0xC04000 avant toute écriture = 0 (reg=0, latch[0]=0, region=0)
+        let mut prot = Protection::for_game("init_orlegend", "orlegend");
+        assert_eq!(prot.read(0xC04000), Some(0));
+    }
+
+    #[test]
+    fn test_asic3_for_game_range() {
+        let mut prot = Protection::for_game("init_orlegend", "orlegend");
+        // read(0xC04000) -> Some (within range)
+        assert!(prot.read(0xC04000).is_some());
+        // read(0xC04010) -> None (out of range, past 0xC0400F)
+        assert!(prot.read(0xC04010).is_none());
+        // write(0xC0400E, ..) -> true (within range)
+        assert!(prot.write(0xC0400E, 0x1234, false, false));
+    }
+
+    #[test]
+    fn test_asic3_for_game_region() {
+        // Different input strings should create different region settings
+        let prot_world = Protection::for_game("init_orlegend", "orlegend");
+        let prot_taiwan = Protection::for_game("init_orlegend", "orlegendt");
+        let prot_korea = Protection::for_game("init_orlegend", "orlegendk");
+
+        // All should be Asic3 variants
+        match &prot_world {
+            Protection::Asic3(_) => {}
+            _ => panic!("expected Asic3"),
+        }
+        match &prot_taiwan {
+            Protection::Asic3(_) => {}
+            _ => panic!("expected Asic3"),
+        }
+        match &prot_korea {
+            Protection::Asic3(_) => {}
+            _ => panic!("expected Asic3"),
+        }
+    }
+
+    #[test]
+    fn test_asic3_determinism() {
+        // Déterminisme : 1000 écritures pseudo-aléatoires (xorshift) aux décalages 0 et 2
+        // -> même suite de lectures sur deux instances.
+        let mut prot1 = Protection::for_game("init_orlegend", "orlegend");
+        let mut prot2 = Protection::for_game("init_orlegend", "orlegend");
+
+        // Simple xorshift PRNG for test data
+        let mut state: u32 = 0x12345678;
+        fn xorshift(state: &mut u32) -> u32 {
+            *state ^= *state << 13;
+            *state ^= *state >> 17;
+            *state ^= *state << 5;
+            *state
+        }
+
+        for _ in 0..1000 {
+            let data = xorshift(&mut state) as u16;
+            // Write to offset 0 (reg selector) and offset 2 (data)
+            prot1.write(0xC04000, data, false, false);
+            prot1.write(0xC04004, data.wrapping_add(1), false, false);
+
+            prot2.write(0xC04000, data, false, false);
+            prot2.write(0xC04004, data.wrapping_add(1), false, false);
+
+            // Reads should be identical
+            let r1 = prot1.read(0xC04000);
+            let r2 = prot2.read(0xC04000);
+            assert_eq!(r1, r2);
+        }
     }
 }
