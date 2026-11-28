@@ -1,0 +1,70 @@
+//! Machine configuration table for PGM hardware variants.
+//! Maps machine names to their memory map parameters (rom_end, nop_range, shared_ram).
+
+use pgm_bus::map68k::MapKind;
+use pgm_cart::romset::GameInfo;
+
+/// Bus configuration for a specific machine type.
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+pub struct MachineConfig {
+    pub map_kind: MapKind,
+    /// Last visible ROM byte address (inclusive).
+    pub rom_end: u32,
+    /// NOP range (read returns 0, writes ignored): Some((start, end)).
+    pub nop_range: Option<(u32, u32)>,
+    /// Shared RAM for protection chip: Some((base, word_count)).
+    pub shared_ram: Option<(u32, usize)>,
+}
+
+/// Returns the bus configuration for a given game's machine type.
+///
+/// Returns None if the machine type is not supported yet.
+pub fn machine_config(info: &GameInfo) -> Option<MachineConfig> {
+    match info.machine {
+        "pgm_arm_type1_cave" => Some(MachineConfig {
+            map_kind: MapKind::Cave,
+            rom_end: 0x3FFFFF,
+            nop_range: None,
+            shared_ram: None,
+        }),
+        "pgm" => Some(MachineConfig {
+            map_kind: MapKind::Pgm,
+            rom_end: 0x3FFFFF,
+            nop_range: None,
+            shared_ram: None,
+        }),
+        // Other machines added by subsequent tasks (T602+)
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use pgm_cart::romset::find_game;
+
+    #[test]
+    fn machine_config_pgm() {
+        let info = find_game("pgm").unwrap();
+        let cfg = machine_config(info).expect("pgm should be supported");
+        assert_eq!(cfg.map_kind, MapKind::Pgm);
+        assert_eq!(cfg.rom_end, 0x3FFFFF);
+        assert!(cfg.nop_range.is_none());
+        assert!(cfg.shared_ram.is_none());
+    }
+
+    #[test]
+    fn machine_config_cave() {
+        let info = find_game("espgal").unwrap();
+        let cfg = machine_config(info).expect("espgal should be supported");
+        assert_eq!(cfg.map_kind, MapKind::Cave);
+        assert_eq!(cfg.rom_end, 0x3FFFFF);
+    }
+
+    #[test]
+    fn machine_config_orlegend_not_yet() {
+        let info = find_game("orlegend").unwrap();
+        // orlegend uses ASIC3, not supported until T604
+        assert!(machine_config(info).is_none());
+    }
+}

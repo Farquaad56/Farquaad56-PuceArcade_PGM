@@ -3,7 +3,8 @@
 
 use std::sync::Arc;
 
-use pgm_bus::map68k::{MapKind, PgmBus};
+use crate::machine_cfg;
+use pgm_bus::map68k::PgmBus;
 use pgm_bus::rtc::V3021;
 use pgm_bus::sound::SoundBoard;
 use pgm_cart::config::RtcDate;
@@ -45,11 +46,10 @@ impl Machine {
     pub fn new(game: Game, rtc: RtcDate) -> Result<Self, String> {
         let info = game.info;
 
-        // Détection du type de machine
-        let map_kind = match info.machine {
-            "pgm_arm_type1_cave" => MapKind::Cave,
-            "pgm" => MapKind::Pgm,
-            other => return Err(format!("machine non supportée : {}", other)),
+        // Détection du type de machine via la table de configuration
+        let cfg = match machine_cfg::machine_config(info) {
+            Some(cfg) => cfg,
+            None => return Err(format!("machine non supportée : {}", info.machine)),
         };
 
         // ROMs graphiques
@@ -77,13 +77,16 @@ impl Machine {
 
         // Bus principal
         let mut bus = PgmBus::new(
-            map_kind,
+            cfg.map_kind,
             game.regions.maincpu.clone(),
             video,
             prot,
             rtc_chip,
             sound,
         );
+
+        // Configurer la carte mémoire selon le type de machine
+        bus.configure(cfg.rom_end, cfg.nop_range, cfg.shared_ram);
 
         // Charger la NVRAM UNE fois à la construction (pas au reset)
         if let Some(sram) = &game.regions.sram {
