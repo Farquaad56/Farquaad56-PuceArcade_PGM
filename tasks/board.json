@@ -391,7 +391,7 @@
     ],
     "file": "tasks/T405.md",
     "assignee": "rust-dev",
-    "status": "todo"
+    "status": "done"
   },
   {
     "id": "T406",
@@ -402,7 +402,7 @@
     ],
     "file": "tasks/T406.md",
     "assignee": "rust-dev",
-    "status": "todo"
+    "status": "done"
   },
   {
     "id": "T407",
