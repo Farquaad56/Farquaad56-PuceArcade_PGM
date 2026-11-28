@@ -3,6 +3,7 @@
 
 #[cfg(test)]
 pub(crate) mod chip_stub;
+pub mod ics_chip;
 pub mod map68k;
 mod map68k_io;
 pub mod rtc;
@@ -10,3 +11,6 @@ pub mod sound;
 pub mod video_port;
 #[cfg(test)]
 pub(crate) mod video_stub;
+
+/// Sound board with the real ICS2115 chip.
+pub type PgmSound = sound::SoundBoard<pgm_ics2115::clocked::ClockedIcs2115>;

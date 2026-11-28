@@ -1,10 +1,10 @@
 //! pgm-core — Machine, ordonnanceur (68000 maître), interruptions, trame, audio, savestates, débogage.
 #![forbid(unsafe_code)]
 
+pub mod events;
+pub mod host68k;
+pub mod machine;
+pub mod sched;
+
 #[cfg(test)]
-mod tests {
-    #[test]
-    fn smoke() {
-        assert_eq!(2 + 2, 4);
-    }
-}
+pub use crate::machine::testutil;

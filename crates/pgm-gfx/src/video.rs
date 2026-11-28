@@ -56,6 +56,23 @@ pub struct Sprite {
     pub pri: u8,
 }
 
+/// Curseur de dessin sprite (état de travail, non sauvegardé).
+#[derive(Clone, Debug)]
+pub struct SpriteCursor {
+    pub aoffset: u32,
+    pub abit: u8,
+    pub boffset: u32,
+}
+
+/// Rectangle de clip (écran : 0..=447, 0..=223).
+#[derive(Clone, Debug)]
+pub struct Clip {
+    pub min_x: i32,
+    pub max_x: i32,
+    pub min_y: i32,
+    pub max_y: i32,
+}
+
 /// État vidéo complet IGS023.
 #[derive(Clone, Debug)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]

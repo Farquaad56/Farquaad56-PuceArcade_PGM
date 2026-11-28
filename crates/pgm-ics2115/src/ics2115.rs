@@ -147,6 +147,7 @@ pub struct Timer {
 
 /// ICS2115 synthesizer chip state
 #[derive(Clone, Debug)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Ics2115 {
     pub voice: Vec<Voice>, // 32 voices
     pub timer: [Timer; 2],

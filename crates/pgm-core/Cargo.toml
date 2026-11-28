@@ -5,5 +5,17 @@ edition.workspace = true
 license-file.workspace = true
 
 [dependencies]
+pgm-common = { path = "../pgm-common", features = ["serde"] }
+pgm-cart = { path = "../pgm-cart" }
+pgm-gfx = { path = "../pgm-gfx" }
+pgm-ics2115 = { path = "../pgm-ics2115" }
+pgm-prot = { path = "../pgm-prot" }
+pgm-bus = { path = "../pgm-bus" }
 puce-m68k = { workspace = true }
-puce-z80  = { workspace = true }
+puce-z80 = { workspace = true }
+serde = { version = "1", features = ["derive"] }
+bincode = "1"
+
+[dev-dependencies]
+pgm-testkit = { path = "../pgm-testkit" }
+png = "0.18.1"

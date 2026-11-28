@@ -86,6 +86,12 @@ impl<C: SoundChip> SoundBoard<C> {
             0x8200 => self.latch[0],
             0x8400 => self.latch[1],
             0x8100 => self.latch[2],
+            0x8000 => {
+                // Advance chip before access
+                let ics_time = self.time / TICKS_PER_Z80 * (TICKS_PER_Z80 / 3125);
+                self.chip.advance_to(ics_time);
+                self.chip.read((port & 3) as u8)
+            }
             _ => 0,
         }
     }
