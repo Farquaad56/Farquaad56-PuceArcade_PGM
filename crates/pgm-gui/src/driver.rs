@@ -1,6 +1,8 @@
 //! `PgmDriver` : catalogue et chargement des jeux PGM pour le frontal JAMMA (T502).
 
 use std::path::PathBuf;
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
 
 use pgm_cart::config::Config;
 use pgm_cart::game::load_game;
@@ -14,11 +16,38 @@ use crate::board::PgmBoard;
 /// Jeux prioritaires, affichés en tête de liste.
 const FIRST: [&str; 3] = ["espgal", "ddp3", "ddpdojblk"];
 
+/// Durée de validité de la liste des jeux (le frontal la demande à chaque image).
+const GAMES_TTL: Duration = Duration::from_secs(2);
+
 pub struct PgmDriver {
     pub cfg: Config,
+    cache: Mutex<Option<(Instant, Vec<GameEntry>)>>,
 }
 
 impl PgmDriver {
+    pub fn new(cfg: Config) -> Self {
+        Self {
+            cfg,
+            cache: Mutex::new(None),
+        }
+    }
+
+    /// Analyse les ROM présentes (ouvre les zips) : coûteux, à ne pas faire à chaque image.
+    fn scan_games(&self) -> Vec<GameEntry> {
+        supported_games()
+            .into_iter()
+            .map(|g| GameEntry {
+                name: g.name.into(),
+                title: g.title.into(),
+                parent: g.parent.into(),
+                available: self.available(g),
+                supported: true,
+                kind: GameKind::from_mame(g.parent, g.maker, g.title),
+                system: "PGM".to_string(),
+            })
+            .collect()
+    }
+
     /// ROM présentes : tous les fichiers du romset (Load ops avec bios 0xFF ou égal à cfg.bios)
     /// doivent être trouvés dans sources_for(cfg, info).
     fn available(&self, g: &'static GameInfo) -> bool {
@@ -69,18 +98,15 @@ impl BoardDriver for PgmDriver {
 
     /// Jeux PGM (prioritaires en tête) dans l'ordre de la table GAMES.
     fn games(&self) -> Vec<GameEntry> {
-        supported_games()
-            .into_iter()
-            .map(|g| GameEntry {
-                name: g.name.into(),
-                title: g.title.into(),
-                parent: g.parent.into(),
-                available: self.available(g),
-                supported: true,
-                kind: GameKind::from_mame(g.parent, g.maker, g.title),
-                system: "PGM".to_string(),
-            })
-            .collect()
+        let mut cache = self.cache.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some((at, list)) = cache.as_ref() {
+            if at.elapsed() < GAMES_TTL {
+                return list.clone();
+            }
+        }
+        let list = self.scan_games();
+        *cache = Some((Instant::now(), list.clone()));
+        list
     }
 
     fn default_game(&self) -> Option<String> {
@@ -150,7 +176,7 @@ mod tests {
         // Zip vide -> fichiers absents
         fs::write(tmp.path().join("espgal.zip"), []).unwrap();
 
-        let driver = PgmDriver { cfg };
+        let driver = PgmDriver::new(cfg);
         let info = find_game("espgal").unwrap();
         assert!(!driver.available(info));
     }
@@ -209,7 +235,7 @@ mod tests {
             writer.finish().unwrap();
         }
 
-        let driver = PgmDriver { cfg };
+        let driver = PgmDriver::new(cfg);
 
         // ddp3 doit être disponible (ses fichiers sont dans le zip)
         let ddp3_info = find_game("ddp3").unwrap();
@@ -228,7 +254,7 @@ mod tests {
         // Zip ddpdojblk seul, sans le parent ddp3
         fs::write(tmp.path().join("ddpdojblk.zip"), []).unwrap();
 
-        let driver = PgmDriver { cfg };
+        let driver = PgmDriver::new(cfg);
         let info = find_game("ddpdojblk").unwrap();
         assert!(!driver.available(info));
     }

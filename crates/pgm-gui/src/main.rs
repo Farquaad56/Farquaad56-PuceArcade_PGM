@@ -33,7 +33,7 @@ fn main() -> ExitCode {
             license_text: include_str!("../../../LICENSE").into(),
         }),
     };
-    match puce_jamma_gui::run(Box::new(PgmDriver { cfg }), opts) {
+    match puce_jamma_gui::run(Box::new(PgmDriver::new(cfg)), opts) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("Erreur du frontal : {e}");

@@ -137,7 +137,7 @@ fn real_games_match_the_machine() {
 
     for name in ["espgal", "ddp3"] {
         // Via PgmDriver (adaptateur JAMMA)
-        let driver = pgm_gui::driver::PgmDriver { cfg: cfg.clone() };
+        let driver = pgm_gui::driver::PgmDriver::new(cfg.clone());
         let mut b = driver.load(name).unwrap();
 
         // Via Machine directement
