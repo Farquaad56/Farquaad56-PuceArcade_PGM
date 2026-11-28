@@ -1,7 +1,7 @@
 # STATE — journal de passation (garder < 150 lignes)
 
 ## Phase courante
-P4 Intégration. Prochaine carte : T407 (savestates).
+P4 Intégration. Prochaine carte : T407 (savestates) — **bloquée** : PgmBus, SoundBoard et ClockedIcs2115 n'ont pas `#[cfg_attr(feature = "serde", derive(...))]` ; à trancher par le concepteur (voir docs/QUESTIONS.md).
 
 ## Fait
 - T406 (2026-11-28) pgm-core : DoDonPachi Dai-Ou-Jou Black Label golden + déterminisme — tests/ddpdojblk.rs avec ddpdojblk_golden_comparison (3000 trames, 4 points golden à 120/600/1500/3000, ROT270 via diff_frame_rot, seuil 2 %) incluant vérification NVRAM « needed to boot » bus.ram[0x1C00]==0x3698, et ddpdojblk_determinism (deux machines neuves, 600 trames, CRC32 framebuffer identique). Golden MAME générés via tools/mame_golden.ps1. metrics/games.json mis à jour avec ddpdojblk=true. Gate verte.

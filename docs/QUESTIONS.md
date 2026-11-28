@@ -17,3 +17,9 @@
 - [OUVERT] Q-PAL9 : pens >= 0x900 (texte, palettes 16-31) affichés en noir.
 - [OUVERT] Q-RESET68K : la séquence de reset de puce-m68k peut différer de quelques horloges de celle de MAME.
 - [OUVERT] Q-AUDIOCLK : l'audio suit la vidéo (59,1856 Hz) ; dérive gérée par le frontal JAMMA.
+
+## T407 — savestates : structures sans derive serde (2026-11-28)
+Les structures suivantes n'ont pas `#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]` et bloquent l'implémentation des savestates. Règle AGENTS.md : ne pas modifier un autre crate pour ajouter ces derives — à trancher par le concepteur.
+- [BLOQUANT] `PgmBus<V,C>` (crates/pgm-bus/src/map68k.rs:48) — contient ram, palette, inputs, prot, rtc, sound ; nécessaire pour sérialiser l'état du bus 68000.
+- [BLOQUANT] `SoundBoard<C>` (crates/pgm-bus/src/sound.rs:17) — contient ram, latch, time, halted, nmi_pulse, reset_ticks ; nécessaire pour sérialiser la carte son Z80.
+- [BLOQUANT] `ClockedIcs2115` (crates/pgm-ics2115/src/clocked.rs:9) — contient chip, time, base, n, divisor, due, per, samples ; nécessaire pour sérialiser l'état audio ICS2115.
