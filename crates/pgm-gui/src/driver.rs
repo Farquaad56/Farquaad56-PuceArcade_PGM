@@ -57,7 +57,7 @@ pub fn supported_games() -> Vec<&'static GameInfo> {
         .collect();
     out.extend(
         all.iter()
-            .filter(|g| !FIRST.contains(&g.name) && g.machine == "pgm_arm_type1_cave"),
+            .filter(|g| !FIRST.contains(&g.name) && pgm_core::machine_cfg::is_supported(g)),
     );
     out
 }
@@ -129,17 +129,18 @@ mod tests {
         assert_eq!(names[1], "ddp3");
         assert_eq!(names[2], "ddpdojblk");
 
-        // Tous les jeux supportés ont la machine pgm_arm_type1_cave
+        // Tous les jeux de la liste sont émulables (P6 : jeux PGM standard compris)
         for g in &games {
-            assert_eq!(
-                g.machine, "pgm_arm_type1_cave",
-                "{} has wrong machine",
-                g.name
-            );
+            assert!(pgm_core::machine_cfg::is_supported(g), "{}", g.name);
         }
-
-        // orlegend n'est pas supporté (machine différente)
-        assert!(!names.contains(&"orlegend"));
+        for n in [
+            "orlegend", "drgw2", "killbld", "drgw3", "kov", "kovplus", "puzlstar", "py2k2",
+        ] {
+            assert!(names.contains(&n), "{n}");
+        }
+        // ARM7 réel (T702) et BIOS seul : absents
+        assert!(!names.contains(&"ddp2"));
+        assert!(!names.contains(&"pgm"));
     }
 
     #[test]

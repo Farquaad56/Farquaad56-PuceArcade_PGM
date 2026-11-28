@@ -57,6 +57,14 @@ pub fn machine_config(info: &GameInfo) -> Option<MachineConfig> {
     }
 }
 
+/// Jeu émulable : machine connue et init dont la protection / le déchiffrement sont portés.
+/// Exclus : le BIOS seul (« pgm »), les simulations type 1 non portées (oldsplus, pgm3in1, puzzli2).
+pub fn is_supported(info: &GameInfo) -> bool {
+    machine_config(info).is_some()
+        && info.name != "pgm"
+        && !matches!(info.init, "init_oldsplus" | "init_pgm3in1" | "init_puzzli2")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -112,6 +120,21 @@ mod tests {
         for g in ["kov", "kovplus", "puzlstar", "py2k2"] {
             let cfg = machine_config(find_game(g).unwrap()).unwrap();
             assert_eq!((cfg.map_kind, cfg.rom_end), (MapKind::Pgm, 0x4EFFFF), "{g}");
+        }
+    }
+
+    #[test]
+    fn supported_list() {
+        for g in [
+            "espgal", "ddp3", "ket", "orlegend", "drgw2", "killbld", "drgw3", "kov", "kovplus",
+            "puzlstar", "py2k2", "ddpdojp",
+        ] {
+            assert!(is_supported(find_game(g).unwrap()), "{g}");
+        }
+        for g in [
+            "pgm", "oldsplus", "puzzli2", "pgm3in1", "ddp2", "dmnfrnt", "kov2",
+        ] {
+            assert!(!is_supported(find_game(g).unwrap()), "{g}");
         }
     }
 }

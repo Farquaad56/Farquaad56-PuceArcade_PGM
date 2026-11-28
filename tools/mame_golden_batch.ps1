@@ -1,4 +1,4 @@
-# T604 — golden MAME (trames 600 et 1500) pour chaque jeu jouable présent dans roms_dir.
+# T612 — golden MAME (trames 600 et 1500) pour chaque jeu jouable présent dans roms_dir.
 # Exemple : powershell tools/mame_golden_batch.ps1            (saute les jeux déjà capturés)
 #           powershell tools/mame_golden_batch.ps1 -Force     (recapture tout)
 # Les PLD manquants (fichiers de moins de 1 Kio que MAME 0.287 exige mais n'utilise pas) sont créés
@@ -10,11 +10,11 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $root = (Get-Location).Path
-$roms = (Select-String -Path "cps1.toml" -Pattern '^\s*roms_dir\s*=\s*"(.*)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+$roms = (Select-String -Path "pgm.toml" -Pattern '^\s*roms_dir\s*=\s*"(.*)"' | Select-Object -First 1).Matches[0].Groups[1].Value
 $stubs = Join-Path $root "tests-data\golden\_pld_stubs"
 # Liste des jeux : test list_games (jeux de supported_games() dont les ROM sont présentes)
-cargo test -q -p cps-core --release --test catalogue -- --ignored list_games | Out-Null
-if (-not (Test-Path "target/games.txt")) { throw "target/games.txt absent (cps1.toml ?)" }
+cargo test -q -p pgm-core --release --test catalogue -- --ignored list_games | Out-Null
+if (-not (Test-Path "target/games.txt")) { throw "target/games.txt absent (pgm.toml ?)" }
 $games = Get-Content "target/games.txt" | Where-Object { $_ -ne "" }
 $i = 0
 foreach ($g in $games) {
