@@ -3,6 +3,7 @@
 
 use crate::config::Config;
 use crate::crypt::{decrypt, scheme_for_init};
+use crate::crypt_igs025::rom_patches;
 use crate::error::CartError;
 use crate::regions::{build_regions, Regions};
 use crate::romset::{find_game, GameInfo};
@@ -41,6 +42,13 @@ pub fn load_game_from(
     // Déchiffrement IGS027A si le jeu en a besoin.
     if let Some(scheme) = scheme_for_init(info.init) {
         decrypt(&mut regions.maincpu, scheme);
+    }
+
+    // Correctifs ROM pour les variantes init_drgw2*.
+    for &(addr, val) in rom_patches(info.init) {
+        let idx = addr as usize;
+        regions.maincpu[idx] = ((val >> 8) & 0xFF) as u8;
+        regions.maincpu[idx + 1] = (val & 0xFF) as u8;
     }
 
     Ok(Game { info, regions, dsw })
@@ -192,6 +200,58 @@ mod tests {
 
         let game = load_game_from(info, &src, true, 0, 0).unwrap();
         assert_eq!(game.dsw, 0); // Explicitly passed.
+    }
+
+    /// rom_patches sont appliqués après le déchiffrement pour init_drgw2.
+    #[test]
+    fn load_game_applies_rom_patches() {
+        let mut src = MemSource::new();
+        // Région assez grande : drgw2_decrypt opère sur 0x80000 octets à partir de 0x100000,
+        // donc il faut au moins 0x180000 octets.
+        let size: usize = 0x180000;
+        let data = vec![0u8; size];
+        src.add("cpu.bin", &data);
+
+        let region_def = make_region(
+            "maincpu",
+            size as u32,
+            0,
+            vec![Op::Load {
+                kind: crate::romset::Load::Byte,
+                file: "cpu.bin",
+                offset: 0,
+                size: size as u32,
+                crc: 0,
+                bios: 0xFF,
+            }],
+        );
+
+        let romset = make_romset("test", vec![region_def]);
+        // Utiliser init_drgw2 pour déclencher les patches.
+        let name_static = Box::leak("patchtest".to_string().into_boxed_str());
+        let g = Box::new(GameInfo {
+            name: name_static,
+            parent: "",
+            machine: "pgm",
+            input: "",
+            init: "init_drgw2",
+            rotation: 0,
+            maker: "",
+            title: "",
+            not_working: false,
+            romset,
+        });
+        let info = Box::leak(g);
+
+        let game = load_game_from(info, &src, true, 0, 0).unwrap();
+
+        // Vérifier que les patches ont été appliqués (valeur 0x4E93 aux adresses attendues).
+        for &(addr, val) in rom_patches("init_drgw2") {
+            let idx = addr as usize;
+            let word =
+                ((game.regions.maincpu[idx] as u16) << 8) | (game.regions.maincpu[idx + 1] as u16);
+            assert_eq!(word, val, "patch not applied at 0x{:X}", addr);
+        }
     }
 
     /// Après déchiffrement IGS027A, les mots doivent correspondre aux valeurs de contrôle.
